@@ -95,3 +95,11 @@ model = "openai/gpt-oss-20b"
 max_steps = 8
 max_tool_output_chars = 12000
 temperature = 0.1
+
+[config_adapters]
+# Extra roots (relative to the repository or absolute) for managed config files
+# in addition to each adapter's built-in roots. LINUX_AGENT_CONFIG_ROOTS
+# appends os.pathsep-separated paths at runtime.
+roots = []
+# Where timestamped backups are stored (LINUX_AGENT_CONFIG_BACKUP_DIR overrides).
+backup_dir = "logs/config-backups"

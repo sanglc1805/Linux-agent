@@ -51,26 +51,36 @@ services, read logs, understand configuration contexts, change one value, valida
 result and be ready to roll back. Large language models (LLMs) can explain such work, but
 a chat window cannot safely operate a machine. This project builds **Linux Agent**, an
 agentic system that connects a Groq-hosted LLM to an Ubuntu host through the **Model
-Context Protocol (MCP)**. The system implements an MCP server with 23 typed tools, four
-resources/resource templates and three prompts; a small Plan–Act–Observe agent loop; a
-human approval gate; a JSONL audit trail; and two root-owned helper scripts that perform
-allow-listed systemd actions and safe nginx configuration changes.
+Context Protocol (MCP)**. The system implements an MCP server with 31 typed tools
+(26 read-only and 5 controlled writes), five resources/resource templates and three
+prompts; a small Plan–Act–Observe agent loop; a human approval gate; a JSONL audit trail;
+two root-owned helper scripts that perform allow-listed systemd actions and safe nginx
+configuration changes; configuration-file adapters for PostgreSQL, Redis, SSH, cron,
+Docker Compose and systemd units (validators, backups, tests and rollback); and a native
+Linux desktop application (Tauri, React, TypeScript, Tailwind) with a chat timeline,
+dry-run approval modal, SQLite-persisted sessions, session search/rename/pin/delete/export,
+turn cancel/retry/regenerate, runtime settings, OS-keyring API-key storage, a guarded write
+gate, config-adapter tools, an audit log and a host dashboard.
 
 The central design claim is that the language model should be treated as untrusted input.
 The model never receives a shell. The server validates every argument, the shell helpers
 validate again, and the operating system enforces a narrow sudoers rule. Configuration
 changes are dry-run by default, create a timestamped backup, run `nginx -t`, and restore
-the previous files automatically if validation or reload fails. The agent asks for
-explicit approval before any non-dry-run change and records every step.
+the previous files automatically if validation or reload fails. Config-file adapter writes
+validate and test the candidate, back up the current file, write atomically and restore the
+backup on a failed post-write test. The agent asks for explicit approval before any
+non-dry-run change and records every step.
 
-The implementation is evaluated with 29 automated tests, an end-to-end MCP stdio test, an
-isolated write/rollback laboratory, and a real-host demonstration. All tests pass. On the
-test host, read-only tool calls take roughly 6–65 ms and a complete LLM turn takes about
-2.6 s including server startup. The laboratory applies a `client_max_body_size` change,
-verifies it, creates a backup, and rolls it back without root. The report also analyses
-residual risks: prompt injection, approval fatigue, HTTP authentication, audit integrity
-and the limits of syntax-only validation. The result is a reproducible teaching platform
-for agentic Linux automation, not a production control plane.
+The implementation is evaluated with 80 automated tests (29 core, 10 config-adapter, 18
+desktop-UI backend and 23 desktop-UI feature tests), an end-to-end MCP stdio test, an
+isolated write/rollback laboratory, a live desktop approval/deny/stop/retry/pagination
+smoke run, and a real-host demonstration. All tests pass. On the test host, read-only tool
+calls take roughly 6–65 ms and a complete LLM turn takes about 2.6 s including server
+startup. The laboratory applies a `client_max_body_size` change, verifies it, creates a
+backup, and rolls it back without root. The report also analyses residual risks: prompt
+injection, approval fatigue, local-UI and HTTP authentication, keyring availability, audit
+integrity and the limits of syntax-only validation. The result is a reproducible teaching
+platform for agentic Linux automation, not a production control plane.
 
 **Keywords:** agentic AI, Model Context Protocol, MCP, Linux, systemd, nginx, tool use,
 human-in-the-loop, least privilege, audit.
@@ -98,6 +108,12 @@ human-in-the-loop, least privilege, audit.
 - Figure 4. Trust boundaries and validation layers.
 - Figure 5. Agent Plan–Act–Observe loop.
 - Figure 6. Deployment topologies.
+- Figure 7. Desktop UI overview in the light theme.
+- Figure 8. Chat timeline with live MCP tool cards in the dark theme.
+- Figure 9. Approval modal with dry-run diff and countdown.
+- Figure 10. Tool timeline after the operator denied the approval request.
+- Figure 11. Audit log view.
+- Figure 12. Host and tool-catalogue dashboard.
 
 ## List of Tables
 
@@ -110,6 +126,7 @@ human-in-the-loop, least privilege, audit.
 - Table 7. Test matrix and results.
 - Table 8. Performance measurements.
 - Table 9. Residual risks and mitigations.
+- Table 10. Desktop UI surfaces and security controls.
 
 ## List of Abbreviations
 
@@ -118,6 +135,8 @@ human-in-the-loop, least privilege, audit.
 | AI | Artificial Intelligence |
 | API | Application Programming Interface |
 | CLI | Command-Line Interface |
+| CSP | Content Security Policy |
+| SSE | Server-Sent Events |
 | HTTP | Hypertext Transfer Protocol |
 | JSON-RPC | JSON Remote Procedure Call |
 | LLM | Large Language Model |
@@ -127,6 +146,7 @@ human-in-the-loop, least privilege, audit.
 | RBAC | Role-Based Access Control |
 | stdio | Standard input/output |
 | TOML | Tom's Obvious Minimal Language |
+| UI | User Interface |
 
 <div style="page-break-after: always;"></div>
 
@@ -186,6 +206,8 @@ The concrete objectives are:
   reports honestly.
 - Enforce least privilege with allow-lists, dry-run defaults, human approval, a narrow
   sudoers rule and an audit log.
+- Provide a native Linux desktop UI that exposes the conversation, tool timeline,
+  diff-based approvals, audit log and host state without weakening the security boundary.
 - Demonstrate real interaction between the agent and Linux services on a real host and in
   an isolated reproducible laboratory.
 - Produce an English final report and slide deck in the style of a "Đồ Án Cơ Sở" report.
@@ -199,6 +221,11 @@ The concrete objectives are:
 - Read-only inspection of processes, disks, network, packages and Docker containers.
 - MCP over stdio (default) and Streamable HTTP (localhost).
 - Groq as the LLM provider, using OpenAI-compatible function calling.
+- A local desktop UI (Tauri webview + React frontend + loopback Python backend) with
+  SQLite-persisted sessions, runtime settings, OS-keyring API keys, a guarded write gate
+  and English/Vietnamese, dark/light presentation.
+- Config-file adapters for PostgreSQL, Redis, SSH, cron, Docker Compose and systemd units
+  with dry-run, validation, backup, external tests and rollback.
 - Eight allow-listed nginx parameters: `worker_processes`, `worker_connections`,
   `client_max_body_size`, `keepalive_timeout`, `client_body_timeout`, `send_timeout`,
   `gzip` and `server_tokens`.
@@ -206,10 +233,10 @@ The concrete objectives are:
 **Out of scope**
 
 - A production multi-tenant control plane.
-- Arbitrary shell execution, arbitrary file editing or arbitrary package installation.
-- Built-in HTTP authentication or authorisation.
-- Services other than nginx for configuration changes (the service helper is generic, but
-  the policy is intentionally narrow).
+- Arbitrary shell execution, arbitrary file editing or arbitrary package installation;
+  config writes are limited to adapter-validated files under configured roots.
+- Built-in multi-user authentication or authorisation for the MCP HTTP transport.
+- Privileged write access to production service configs without human approval.
 - Automatic remediation without human approval.
 
 ## 1.5 Deliverables
@@ -221,10 +248,13 @@ The concrete objectives are:
 | Privileged helpers | `scripts/nginx_param.sh`, `scripts/service_ctl.sh` |
 | Installer and sudoers validation | `scripts/install_privileged.sh` |
 | Policy | `config/policy.toml` |
-| Tests | `tests/` (29 tests) |
+| Config adapters | `linux_agent/adapters.py`, `linux_agent/tools/config_files.py` |
+| Desktop UI | `ui/` (React + Tauri), `linux_agent/ui/` (local backend, SQLite, keyring) |
+| Tests | `tests/` (80 tests) |
 | Final report | `docs/report.md` |
 | Slides | `docs/slides.md` |
 | Demo script and evidence | `docs/demo.md`, `docs/evidence/` |
+| UI screenshots | `docs/screenshots/` |
 
 ## 1.6 Report structure
 
@@ -406,6 +436,14 @@ Primary use cases:
 | FR13 | Expose Docker container list and logs | Could |
 | FR14 | Provide a reproducible lab demo without root | Should |
 | FR15 | Provide an installer that validates sudoers with `visudo` | Must |
+| FR16 | Provide a desktop UI with chat, tool timeline, approval diff, audit and host views | Should |
+| FR17 | Enforce UI approvals on the backend with a default-deny timeout | Must |
+| FR18 | Serve the UI only from loopback with a per-launch token and strict headers | Must |
+| FR19 | Persist sessions/events/settings in SQLite; search, rename, pin, soft-delete/restore, export and paginate history | Should |
+| FR20 | Stop a running turn, retry the last user message and regenerate the last answer with a visible cancelled state | Should |
+| FR21 | Let the UI select provider/model and approval timeout, store API keys in the OS keyring and guard write-gate changes | Must |
+| FR22 | Provide adapter-validated config-file read/validate/test/apply/rollback tools for six config families | Should |
+| FR23 | Support English/Vietnamese UI language and persisted dark/light theme without persisting the API token | Should |
 
 ## 3.3 Non-functional requirements
 
@@ -421,6 +459,8 @@ Primary use cases:
 | NFR8 | Observability | Audit entries include timestamp, tool, args, result, duration, status |
 | NFR9 | Reproducibility | Tests run without root and without changing the host |
 | NFR10 | Documentation | README, report, slides and demo script are in English |
+| NFR11 | Desktop usability | A non-expert can run a health check, approve/deny a change and review the audit |
+| NFR12 | Local-UI isolation | UI API rejects missing/incorrect tokens and disallowed origins |
 
 ## 3.4 Risk analysis
 
@@ -436,6 +476,11 @@ Primary use cases:
 | Audit log tampering | Low | Medium | Append-only JSONL; can be shipped to remote syslog |
 | Approval fatigue | Medium | Medium | Dry-run diffs; "always" only for one tool/session |
 | Model provider outage | Medium | Low | Retries; clear error; read-only tools still work directly |
+| Malicious web page calls the local UI API | Low | High | Loopback bind, random per-launch token, Origin check, CSP, no CORS |
+| Approval prompt left unanswered | Medium | Medium | Server-side 120 s timeout defaults to deny; visible countdown in the modal |
+| Host has no OS keyring service | Medium | Medium | API-key save returns 503; environment variables remain a read-only fallback; tests inject an in-memory keyring |
+| Invalid managed config syntax or unsupported setting | Medium | High | Per-adapter validator and optional external test before write; timestamped backup and atomic restore on failed post-write test |
+| Malicious page turns on write access | Low | High | Loopback + token + Origin check; exact confirmation phrase; write-gate changes refused while a turn is running; env override precedence |
 
 ## 3.5 Requirement traceability
 
@@ -454,6 +499,11 @@ Primary use cases:
 | FR13 | `container_list`, `container_logs` | Manual demo |
 | FR14 | `scripts/lab_demo.sh` | Lab transcript |
 | FR15 | `install_privileged.sh` | `visudo -cf` in installer |
+| FR16–FR18 | `ui/`, `linux_agent/ui/`, `tests/test_ui_backend.py` | 18 UI backend tests, live UI smoke run |
+| FR19–FR20 | `linux_agent/ui/store.py`, `state.py`, `ui/src/App.tsx`, `tests/test_ui_features.py` | 23 UI feature tests, live smoke run |
+| FR21 | `linux_agent/ui/secrets.py`, `state.py`, `SettingsView.tsx`, `tests/test_ui_features.py` | Keyring/write-gate/settings tests |
+| FR22 | `linux_agent/adapters.py`, `tools/config_files.py`, `tests/test_config_adapters.py` | 10 adapter tests, MCP tool registry test |
+| FR23 | `ui/src/i18n.tsx`, `SettingsView.tsx`, `tests/test_ui_features.py` | Live English/Vietnamese and theme smoke run |
 
 <div style="page-break-after: always;"></div>
 
@@ -466,15 +516,22 @@ Primary use cases:
 *Figure 2. The agent, MCP server, privileged helpers, policy and audit store. The model is
 outside the trust boundary; the server and helpers validate its output.*
 
-The system has five layers:
+The system has six layers:
 
-1. **User interface:** interactive CLI or one-shot prompts.
-2. **Agent:** Groq LLM, MCP client, approval gate, session log.
+1. **User interface:** desktop app or interactive CLI / one-shot prompts.
+2. **Agent:** LLM provider client, MCP client, approval gate, session log.
 3. **MCP server:** FastMCP registration, tool implementations, resources, prompts,
    policy enforcement, audit.
-4. **Privileged helpers:** `service_ctl.sh` and `nginx_param.sh`, invoked through a narrow
+4. **Configuration adapters:** six validator/backup/test modules
+   (`postgresql`, `redis`, `ssh`, `cron`, `compose`, `systemd`) for allow-rooted config
+   files, exposed through the same MCP boundary.
+5. **Privileged helpers:** `service_ctl.sh` and `nginx_param.sh`, invoked through a narrow
    sudoers rule.
-5. **Linux services:** systemd, journald, nginx, Docker and the filesystem.
+6. **Linux services:** systemd, journald, nginx, PostgreSQL, Redis, SSH, cron, Docker
+   Compose and the filesystem.
+
+The desktop backend additionally persists conversations and settings in SQLite and stores
+provider API keys in the OS keyring; neither store is reachable by the model as a tool.
 
 ## 4.2 Components
 
@@ -507,12 +564,15 @@ in the audit log.
 
 ### 4.2.3 MCP server and tool modules
 
-`linux_agent/server.py` builds a `FastMCP` instance and registers three modules:
+`linux_agent/server.py` builds a `FastMCP` instance and registers four modules:
 
 - `tools/diagnostics.py` — read-only host, systemd, network, package, config, Docker and
   nginx inspection.
 - `tools/services.py` — `service_action`.
 - `tools/nginx.py` — parameter inspection and controlled changes.
+- `tools/config_files.py` — adapter registry inspection, confined read, validation,
+  external test, dry-run/apply, backup diff/list and rollback for managed config files.
+  The validation/backup engine lives in `linux_agent/adapters.py`.
 
 Every tool is wrapped by `Runtime.audited`, which records the call. Tools return plain text
 that is easy for an LLM to read and easy for a human to verify. Structured JSON is used for
@@ -522,8 +582,10 @@ the policy resource.
 
 `config/policy.toml` is data, not code. It contains the write gate, audit path, output
 limits, timeouts, allowed units/actions, helper paths, nginx parameter specifications, file
-roots, network allow-list and agent settings. `linux_agent/config.py` loads it with
-`tomllib`, applies environment overrides and exposes typed accessors.
+roots, network allow-list, agent settings and `[config_adapters]` roots/backup directory
+(extendable with `LINUX_AGENT_CONFIG_ROOTS` and `LINUX_AGENT_CONFIG_BACKUP_DIR`).
+`linux_agent/config.py` loads it with `tomllib`, applies environment overrides and exposes
+typed accessors.
 
 Keeping policy in data makes the security review simple: a reviewer can read one file and
 know exactly which units and parameters are reachable.
@@ -552,6 +614,83 @@ preview. The agent writes a separate session transcript containing user messages
 assistant messages, tool calls, approvals and results. This separation is useful: the server
 audit is the authoritative record of tool execution, while the session log is the
 conversation context.
+
+### 4.2.7 Desktop UI and local backend
+
+The desktop client is deliberately split into two processes:
+
+- **Tauri shell (`ui/src-tauri/`)** is a small Rust binary that owns the window. It picks a
+  free loopback port, generates a 192-bit random token from `/dev/urandom`, spawns
+  `.venv/bin/python -m linux_agent.ui.app` with the port and token, polls `/api/health`
+  until it answers, navigates the webview to `http://127.0.0.1:<port>/#token=<token>` and
+  shows the window. It also watches the child process and kills the backend on exit.
+- **Local backend (`linux_agent/ui/`)** is a Starlette application served by Uvicorn on
+  `127.0.0.1`. It owns `BackendState`, one `MCPAgent` and MCP stdio session per
+  conversation (started on demand), an event fan-out bus with monotonic per-session
+  sequence numbers, `SessionStore` (SQLite), `SecretStore` (OS keyring), pending approval
+  futures and the audit reader. It serves the built frontend (`ui/dist`) and exposes
+  `/api/health`, `/api/bootstrap`, `/api/state`, `/api/sessions` CRUD/restore, message,
+  cancel/retry/regenerate, event-page/SSE, export, approval, settings/api-key/write-gate
+  and `/api/audit` endpoints.
+- **React frontend (`ui/src/`)** is a TypeScript single-page application built with Vite
+  and Tailwind CSS v4. It keeps the token in memory only, reads it from the URL fragment on
+  load and strips it from the address bar. Only the theme and language preferences are
+  stored in `localStorage`; the token is never persisted.
+
+`MCPAgent` was extended with an optional observer interface that emits `assistant_message`,
+`tool_started` and `tool_result` callbacks plus `current_tool_call_id`. Existing CLI
+behaviour is unchanged when no observer is attached.
+
+The approval protocol is server-authoritative. When a mutating tool needs approval, the
+backend first calls the tool with `dry_run=true` to build a preview, emits
+`approval_requested` with a one-time ID, and creates a future. The browser may only submit
+`approve` / `deny` (optionally `always`) for an ID that belongs to that session; IDs are
+single-use, and a timer denies the request automatically after the approval timeout
+(120 s default, editable between 5 and 900 s in Settings). The agent resumes only after the
+future resolves. The UI cannot bypass the server write gate: approval authorises one call,
+and the MCP server still validates and enforces `allow_write`.
+
+**Persistence and session lifecycle.** `linux_agent/ui/store.py` stores sessions, events
+and settings in `data/ui.sqlite3` (WAL mode, foreign-key cascade). A session row keeps
+title, timestamps, pinned flag, `deleted_at`, message count, preview and `last_seq`; events
+are keyed by `(session_id, seq)`. Reopened sessions load recent events from SQLite, while
+older pages are fetched from `/api/sessions/{id}/events/history` (150-event pages) without
+trimming persisted history. `DELETE /api/sessions/{id}` soft-deletes by default and the
+Trash/restore view brings a session back; `?hard=1` removes it permanently. Search covers
+titles, previews and event payloads; rename, pin, Markdown/JSON export, and turn controls
+(`cancel`, `retry` last user message, `regenerate` last answer) are REST endpoints. A
+cancelled turn records a visible `cancelled` status in the timeline.
+
+**Settings, keyring and write gate.** The Settings view edits provider (`groq` or
+`openai`), an allow-listed model id and the approval timeout; these are saved in the SQLite
+`settings` table and applied to lazily restarted runtime sessions. Provider API keys are
+stored only in the OS keyring through `keyring` or `secret-tool` (`secrets.py`); there is
+no plaintext fallback and saving returns `503` when no keyring is available. Environment
+variables remain a read-only fallback. Enabling writes requires the exact phrase
+`ENABLE WRITE ACCESS`, is refused while any turn is running, rewrites
+`[security] allow_write` in the policy file after validation, and reloads the catalog and
+runtimes. A conflicting `LINUX_AGENT_ALLOW_WRITE` environment override always wins and
+causes the request to be refused.
+
+Security of the local backend rests on three layers: loopback-only binding, the
+`X-UI-Token` header on every `/api/*` route except `/api/health`, and an Origin allow-list
+(loopback origins plus `https://tauri.localhost`). Responses add a restrictive Content
+Security Policy, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`,
+`X-Frame-Options: DENY` and `Cache-Control: no-store` on API routes.
+
+### 4.2.8 Configuration-file adapters
+
+`linux_agent/adapters.py` defines one adapter per configuration family (`postgresql`,
+`redis`, `ssh`, `cron`, `compose`, `systemd`). Each adapter declares default roots (plus
+configured roots), a validator with semantic warnings, and an optional external test such
+as `sshd -t -f`, `systemd-analyze verify` or `docker compose config` when those tools are
+installed. The shared `AdapterRegistry` confines paths under the adapter roots, computes
+unified diffs, creates timestamped backups under `logs/config-backups/<adapter>/<id>/`,
+writes through a temporary file and atomic replace, runs the validator/test before and
+after the write, restores the backup automatically when the post-write test fails, and
+supports rollback (including deleting a file that did not exist before apply). All eight
+adapter tools are registered through FastMCP and audited; the two write tools default to
+dry-run and need approval to apply.
 
 ## 4.3 Sequence: safe nginx change
 
@@ -643,9 +782,17 @@ The tool catalog follows three rules:
 | `nginx_test_config` | read | – | none |
 | `nginx_list_backups` | read | – | none |
 | `nginx_diff_backup` | read | backup_id | none |
+| `config_adapters` | read | – | none |
+| `config_file_read` | read | adapter, path, max_lines | none |
+| `config_file_validate` | read | adapter, path, content | none |
+| `config_file_test` | read | adapter, path, content | external test command |
+| `config_file_list_backups` | read | adapter, path | none |
+| `config_file_diff_backup` | read | adapter, path, backup_id | none |
 | `service_action` | write | unit, action, dry_run | systemd state |
 | `nginx_set_parameter` | write | parameter, value, reload, dry_run | nginx config |
 | `nginx_rollback` | write | backup_id, reload, dry_run | nginx config |
+| `config_file_apply` | write | adapter, path, content, dry_run, run_test | managed config file |
+| `config_file_rollback` | write | adapter, path, backup_id, dry_run, run_test | managed config file |
 
 ## 4.6 Security architecture
 
@@ -665,9 +812,13 @@ The design uses seven layers:
    `nginx -t`, restores on failure, and optionally reloads. A file lock prevents concurrent
    changes.
 6. **Human approval.** The agent asks before a non-dry-run write. `--auto-approve` is an
-   explicit opt-in for supervised demos.
+   explicit opt-in for supervised demos. The desktop UI additionally guards the persisted
+   write gate with an exact confirmation phrase and refuses changes while turns run.
 7. **Audit and redaction.** Every tool call is logged with redacted arguments. Common
    secret assignments and private keys are removed from config reads and HTTP bodies.
+8. **Adapter validation and atomic rollback.** Config-file writes must pass the adapter
+   validator and optional external test before and after an atomic replace, keep a
+   timestamped backup, and restore it automatically on a failed post-write test.
 
 ### Why two validation layers?
 
@@ -755,7 +906,10 @@ required and is outside the current scope.*
 - **stdio** is the default. It has no network listener, so the attack surface is the local
   process boundary.
 - **Streamable HTTP** binds `127.0.0.1:8000` by default. It is useful for demonstrating a
-  separate server process and for a future web UI.
+  separate server process; the desktop UI uses a separate loopback HTTP server with its own
+  per-launch token.
+- **Desktop UI** is a fourth local topology: Tauri spawns the token-gated Python backend on
+  an ephemeral loopback port and renders the React app in a native webview.
 - **systemd service** examples are in `deploy/`. The service runs as a dedicated user, and
   the sudoers rule allows only the two helpers. Because the service needs sudo, the example
   does not set `NoNewPrivileges=yes`; that hardening option would block sudo itself.
@@ -770,6 +924,9 @@ required and is outside the current scope.*
 | Groq OpenAI-compatible API | Local model | Fast, free tier, reliable function calling on the test host |
 | Text results | Structured JSON | Easier for the LLM and the human; JSON is used where structure matters |
 | No arbitrary shell | "Just run this command" tool | An unrestricted shell would invalidate the security model |
+| Tauri + local loopback backend + React | Electron, or pure TUI | Native small binary, webview reuse, UI remains a local client of the same Python agent and MCP boundary |
+| Server-side approval futures in the backend | Approval state only in the browser | The UI can display or deny, but cannot execute a write on its own; timeout defaults to deny |
+| Token in URL fragment | Cookie or no token | Fragment is not sent in HTTP requests or logs; token stays in memory and is stripped from history |
 
 <div style="page-break-after: always;"></div>
 
@@ -787,10 +944,16 @@ required and is outside the current scope.*
 | LLM | Groq `openai/gpt-oss-20b` |
 | nginx | 1.28.3 (Ubuntu) |
 | Docker | available on the test host |
+| Node.js / npm | 24.24.0 / 11.21.3 |
+| Rust / Cargo | 1.100.1 |
+| Tauri | 2.13.1 (crate), WebKitGTK 2.52.6, GTK 3.24.52 |
+| Frontend | React 19.3, TypeScript, Vite 8.4.4, Tailwind CSS 4.3.5 |
+| UI backend | Starlette 1.10.0, Uvicorn 0.54.0 |
 
-The project uses only the Python standard library plus `mcp`, `groq`, `python-dotenv` and
-`httpx`. `httpx` is used by the local HTTP probe and is already a dependency of the MCP
-SDK.
+The backend uses the Python standard library plus `mcp`, `groq`, `python-dotenv`, `httpx`
+(for the local HTTP probe and as an MCP dependency), and `starlette` / `uvicorn` for the
+desktop UI server. The frontend is built with npm and bundled into `ui/dist`; the Tauri
+shell is compiled with Cargo. No native packaging (`.deb`) is produced for the course demo.
 
 ## 5.2 Repository structure
 
@@ -800,15 +963,29 @@ linux_agent/
 │   ├── cli.py          # argparse, interactive loop, approval prompt
 │   └── client.py       # GroqLLM, MCPAgent, session openers
 ├── tools/
-│   ├── diagnostics.py  # 20 read-only tools, resources
+│   ├── diagnostics.py  # read-only diagnostics tools, host/log resources
 │   ├── services.py     # service_action
-│   └── nginx.py        # nginx tools and resource
+│   ├── nginx.py        # nginx tools and resource
+│   └── config_files.py # adapter read/validate/test/apply/rollback tools
+├── adapters.py         # PostgreSQL/Redis/SSH/cron/Compose/systemd validators + backup engine
 ├── audit.py            # JSONL audit writer
 ├── config.py           # policy loader, typed parameters, env overrides
 ├── runner.py           # no-shell subprocess runner, privileged invocation
 ├── runtime.py          # write gate, throttle, audit decorator
 ├── security.py         # validation, redaction, path confinement
-└── server.py           # FastMCP registration, resources, prompts, main()
+├── server.py           # FastMCP registration, resources, prompts, main()
+└── ui/                 # desktop local backend
+    ├── app.py          # Starlette routes, auth/origin middleware, headers, CLI
+    ├── state.py        # backend state, managed sessions, SSE, approval futures, settings
+    ├── store.py        # SQLite persistence: sessions, events, settings
+    └── secrets.py      # OS keyring (keyring / secret-tool) with no plaintext fallback
+ui/
+├── src/                # React + TypeScript + Tailwind frontend
+│   ├── App.tsx         # boot, sessions, SSE reconnect, approvals, settings, theme
+│   ├── i18n.tsx        # English/Vietnamese dictionaries and LanguageProvider
+│   ├── chatState.ts    # event reducer, pagination and cancelled states
+│   └── components/     # ChatView, Sidebar, SettingsView, ApprovalModal, AuditView, SystemView, ...
+└── src-tauri/          # Rust shell: port/token, backend spawn, health poll, kill on exit
 ```
 
 The root `server.py` and `agent.py` are thin compatibility wrappers so that the original
@@ -1031,22 +1208,130 @@ For each tool call it prints the name and arguments, then a preview of the resul
 final answer is Markdown. This transparency is intentional: the operator should see what
 the agent did, not just the answer.
 
+The desktop UI follows the same principle. The chat shows every tool call as a card with
+arguments, status and output; the approval modal shows the exact arguments and the dry-run
+unified diff with a countdown; and the audit and system views expose the same records as
+the CLI and the policy file.
+
+## 5.11 Desktop UI implementation
+
+The desktop UI is implemented as three cooperating pieces:
+
+1. **Rust shell (`ui/src-tauri/src/main.rs`).** `free_port()` binds `127.0.0.1:0`; the OS
+   chooses a free port. `random_token()` reads 24 bytes from `/dev/urandom` (with a
+   time/PID fallback). `spawn_backend()` starts the project virtualenv Python with
+   `-m linux_agent.ui.app --host 127.0.0.1 --port <p> --token <t>` and redirects logs to
+   `/tmp/linux-agent-ui-backend.log`. A worker thread polls `/api/health` with a raw
+   `TcpStream` (so the shell has no HTTP-client dependency), calls `window.navigate()` on
+   the `http://127.0.0.1:<p>/#token=<t>` URL, waits briefly for navigation, shows and
+   focuses the window, and exits if the backend dies. A `RunEvent::Exit` handler kills and
+   reaps the child.
+2. **Backend (`linux_agent/ui/app.py`, `state.py`, `store.py`, `secrets.py`).**
+   `create_app()` builds the Starlette routes and wraps the ASGI app in
+   `LocalSecurityMiddleware`. `ManagedSession` owns one `MCPAgent`, starts a fresh stdio
+   MCP session on demand, appends all events with a monotonically increasing per-session
+   `seq`, pages older events from SQLite, fans events out to SSE subscribers and persists
+   the session transcript. `PendingApproval` holds the future, arguments, one-time ID and
+   deadline. `decide_approval()` validates session ownership, atomically removes the
+   pending entry, resolves the future and writes an `approval_decision` audit entry. The
+   dashboard host snapshot is assembled from the same read-only MCP tools
+   (`system_overview`, `disk_usage`, `service_status`, `failed_units`,
+   `nginx_list_parameters`), so the UI adds no new privileged path. `SessionStore` persists
+   session metadata, events and settings in SQLite; `SecretStore` accesses the OS keyring
+   for provider keys without a plaintext fallback.
+3. **Frontend (`ui/src/`).** `App.tsx` boots from `/api/bootstrap`, restores persisted
+   conversations, and lazily loads the active session's recent events before opening an
+   `EventSource`-like SSE stream with `fetch` and a `seq` cursor. On disconnect it reconnects
+   after 1.4 s and replays missed events; after retry/regenerate it restarts the stream from
+   the reset history. Events are reduced into a chat model (`chatState.ts`) that merges
+   assistant text, tool cards, approval state, cancelled/error states and older-event
+   pagination with scroll anchoring. `Sidebar` provides search, pin, rename, soft delete,
+   Trash/restore and hard delete; `ChatView` provides the welcome hero, Markdown answers,
+   tool timeline cards, auto-following composer, stop/retry/regenerate controls and
+   pagination. `ApprovalModal` ticks a countdown every 250 ms, renders a unified diff with
+   added/removed line styling, and disables actions when expired. `AuditView` queries
+   `/api/audit` with filters and debounced search, expands raw args/results, and refreshes
+   every 7 s. `SystemView` renders host metrics, managed nginx parameters, runtime policy,
+   the security model and a searchable 31-tool catalogue. `SettingsView` edits
+   provider/model/timeout, shows keyring source/status with save/remove, displays the
+   effective policy, guards the write gate with a confirmation phrase, and switches theme
+   and language (`i18n.tsx`, `en`/`vi`). All icons are bundled from `lucide-react`; fonts
+   (Manrope, JetBrains Mono) are bundled through `@fontsource-variable`.
+
+| Surface | Main files | Controls |
+|---|---|---|
+| Tauri shell | `ui/src-tauri/src/main.rs` | Ephemeral port, random token, `/api/health` poll, hidden until ready, backend kill on exit |
+| Backend middleware | `linux_agent/ui/app.py` | Loopback bind, `X-UI-Token`, Origin allow-list, CSP, security headers, `no-store` |
+| Session/approval state | `state.py`, `store.py`, `secrets.py` | One-time IDs, SQLite sessions/events/settings, keyring, dry-run preview, timeout, audit |
+| Chat timeline | `ChatView.tsx`, `ToolCard.tsx`, `Markdown.tsx`, `Sidebar.tsx` | Live SSE, expandable output, denied/error/cancelled states, search/trash, stop/retry/regenerate, pagination |
+| Approval modal | `ApprovalModal.tsx`, `DiffView.tsx` | Args, dry-run diff, countdown, Deny / Approve once / Approve for session |
+| Audit & system views | `AuditView.tsx`, `SystemView.tsx` | Filters/search, raw JSON expansion, host metrics, policy, 31-tool catalogue |
+| Settings view | `SettingsView.tsx`, `i18n.tsx` | Provider/model, timeout, OS keyring keys, effective policy, guarded write gate, theme/language |
+| Tests | `tests/test_ui_backend.py`, `tests/test_ui_features.py` | Token/origin/headers/approval/SSE/parsers + persistence/export/cancel/settings/keyring/write-gate/adapter checks |
+
+**Table 10.** Desktop UI surfaces and security controls.
+
+![Figure 7. Desktop UI overview in the light theme](screenshots/chat-light.png)
+
+*Figure 7. The desktop UI welcome view in the light theme: host context strip, starter
+prompts and the interleaved host panel.*
+
+![Figure 8. Chat timeline with live MCP tool cards in the dark theme](screenshots/chat-dark.png)
+
+*Figure 8. A real Groq turn (`system_overview`, `disk_usage`, `service_status`) shown as
+tool cards in the chat timeline, dark theme.*
+
+![Figure 9. Approval modal with dry-run diff and countdown](screenshots/approval.png)
+
+*Figure 9. The approval modal for `nginx_set_parameter` with the dry-run diff generated by
+the backend before the modal opened and the default-deny countdown.*
+
+![Figure 10. Tool timeline after the operator denied the approval request](screenshots/tool-denied.png)
+
+*Figure 10. After Deny, the timeline shows the denied tool card and the assistant's
+follow-up; the same decision appears in the audit log.*
+
+![Figure 11. Audit log view](screenshots/audit.png)
+
+*Figure 11. The audit view reads `logs/audit.jsonl`, supports event/outcome/search filters
+and expands raw arguments and results.*
+
+![Figure 12. Host and tool-catalogue dashboard](screenshots/system.png)
+
+*Figure 12. The system view combines host cards, managed nginx parameters, runtime policy,
+the security model and the 31-tool catalogue through read-only MCP calls.*
+
+![Figure 13. Settings, keyring and guarded write gate](screenshots/settings.png)
+
+*Figure 13. The settings view selects provider/model and approval timeout, reports OS
+keyring availability per provider, shows the effective policy and requires the exact
+confirmation phrase before enabling write access.*
+
+
 <div style="page-break-after: always;"></div>
 
 # 6. Testing and Evaluation
 
 ## 6.1 Test strategy
 
-The evaluation uses five layers:
+The evaluation uses seven layers:
 
 1. **Unit tests** for validation, redaction, path confinement, policy loading and parameter
    bounds.
 2. **Shell helper tests** using temporary configuration trees and fake `nginx`/`systemctl`
    binaries.
 3. **Agent policy tests** for the approval decision.
-4. **MCP integration tests** that spawn the real server over stdio, list tools/resources/
+4. **Config-adapter tests** for valid/invalid samples in PostgreSQL, Redis, SSH, cron,
+   Compose and systemd formats, path confinement, dry-run, backup/apply and rollback
+   (including absent-file restore).
+5. **MCP integration tests** that spawn the real server over stdio, list tools/resources/
    prompts, call read-only tools and verify write rejection.
-5. **End-to-end laboratory** that applies a change, verifies it, lists the backup and rolls
+6. **Desktop-UI backend and feature tests** for the token gate, origin rejection, security
+   headers, API contracts, the approval state machine (preview, approve once, session
+   approval, deny, double decision, expiry, timeout), SSE replay, host-output parsers,
+   SQLite persistence/pagination, session CRUD/search/export, cancel/retry/regenerate,
+   settings/provider/timeout persistence, OS-keyring precedence and the guarded write gate.
+7. **End-to-end laboratory** that applies a change, verifies it, lists the backup and rolls
    it back through the real MCP server and real shell helper.
 
 The tests do not require root and do not modify `/etc/nginx`. The real-host demonstration is
@@ -1064,7 +1349,7 @@ cd /home/lcsang/linux-agent
 Result:
 
 ```text
-Ran 29 tests in 4.394s
+Ran 80 tests in 6.345s
 
 OK
 ```
@@ -1102,15 +1387,71 @@ OK
 | T27 | service helper | `nginx.service` normalised | OK | Pass |
 | T28 | service helper | Disallowed unit | Rejected, no systemctl call | Pass |
 | T29 | service helper | Invalid action/unit | Rejected | Pass |
-| T30 | MCP stdio | 23 tools, annotations, resources, prompts | Correct | Pass |
+| T30 | MCP stdio | 31 tools, annotations, resources, prompts | Correct | Pass |
 | T31 | MCP stdio | Read-only tools work | Correct | Pass |
 | T32 | MCP stdio | Dry-run nginx diff | Correct | Pass |
 | T33 | MCP stdio | Write rejected when disabled | `isError` | Pass |
 | T34 | MCP stdio | Disallowed service unit | `isError` | Pass |
 | T35 | MCP stdio | Write path with unprivileged fake helper | Applied + audited | Pass |
+| T36 | UI security | `/api/health` public, every other `/api/*` requires `X-UI-Token` | 200 / 401 | Pass |
+| T37 | UI security | Wrong, empty or missing token rejected | 401 | Pass |
+| T38 | UI security | Foreign `Origin` rejected; loopback and Tauri origins accepted | 403 / 200 | Pass |
+| T39 | UI security | CSP, referrer, frame, nosniff and no-store headers present | Correct | Pass |
+| T40 | UI API | Send message validation, 404 session, audit filter forwarding | Correct | Pass |
+| T41 | UI API | Approval decisions map to allowed/always; invalid payloads rejected | Correct | Pass |
+| T42 | UI API | SSE stream emits `id:` frames after the requested sequence | Correct | Pass |
+| T43 | UI approval | Preview is generated with `dry_run=true` before the decision | Preview | Pass |
+| T44 | UI approval | Approve once resolves once and writes audit decision | Allowed | Pass |
+| T45 | UI approval | Approve for session sets `always` on the future | Allowed+always | Pass |
+| T46 | UI approval | Deny ignores `always` and writes denied audit | Denied | Pass |
+| T47 | UI approval | Second decision on the same ID rejected | 404 | Pass |
+| T48 | UI approval | Expired request rejected with 410 and resolves denied | Expired | Pass |
+| T49 | UI approval | Timeout resolves denied with timed-out reason | Default deny | Pass |
+| T50 | UI SSE | Managed session replay + live subscribe, subscriber cleanup | Correct | Pass |
+| T51 | UI parser | Host overview and disk parsing | Correct | Pass |
+| T52 | UI parser | Nginx parameter and service-status parsing | Correct | Pass |
+| T53 | UI parser | Failed-units count and preview parsing | Correct | Pass |
+| T54 | Adapter validation | Valid samples for PostgreSQL, Redis, SSH, cron, Compose and systemd | Accepted | Pass |
+| T55 | Adapter validation | Invalid samples for every adapter | Rejected | Pass |
+| T56 | Adapter confinement | Path traversal and invalid backup naming rejected | Rejected | Pass |
+| T57 | Adapter apply | Dry-run does not write or create a backup | No change | Pass |
+| T58 | Adapter apply | Apply creates backup, writes atomically; rollback restores | Restored | Pass |
+| T59 | Adapter rollback | Rollback to an originally absent file deletes it | Deleted | Pass |
+| T60 | Adapter rollback | Rollback requires matching path and valid backup id | Rejected | Pass |
+| T61 | Adapter safety | Validation failure prevents apply | No change | Pass |
+| T62 | Adapter safety | Failed post-write test restores previous content | Restored | Pass |
+| T63 | Adapter MCP | All eight adapter tools registered and callable over stdio | Correct | Pass |
+| T64 | UI persistence | Session events restore after a new backend instance | Restored | Pass |
+| T65 | UI persistence | Older event pagination works after in-memory trim | Paged | Pass |
+| T66 | UI persistence | Export renders Markdown and JSON; unsupported format rejected | Correct / 400 | Pass |
+| T67 | UI sessions | Search, rename, pin, soft delete, trash list, restore | Correct | Pass |
+| T68 | UI sessions | Soft delete persists across backend restart | Persisted | Pass |
+| T69 | UI API | Export and event-history routes return expected payloads | Correct | Pass |
+| T70 | UI security | New settings/export/turn-control routes require token | 401 | Pass |
+| T71 | UI API | Session CRUD/search/pin/soft-delete/restore routes | Correct | Pass |
+| T72 | UI API | Settings, keyring and write-gate routes map and validate input | Correct | Pass |
+| T73 | UI API | Idle turn-control routes return expected errors | Correct | Pass |
+| T74 | UI turn control | Stop generating cancels a running turn and emits cancelled state | Cancelled | Pass |
+| T75 | UI turn control | Cancel resolves a pending approval as denied | Denied | Pass |
+| T76 | UI turn control | Retry removes the previous turn and re-runs context | Retried | Pass |
+| T77 | UI turn control | Retry requires a user message and a ready LLM | Rejected | Pass |
+| T78 | UI turn control | Regenerate replaces the last answer and restores context | Regenerated | Pass |
+| T79 | UI turn control | Regenerate requires a user message | Rejected | Pass |
+| T80 | UI settings | Provider/model/timeout validation and SQLite persistence | Persisted | Pass |
+| T81 | UI keyring | Keyring store/get/delete and environment fallback precedence | Correct | Pass |
+| T82 | UI keyring | Missing OS keyring returns 503; env remains usable | 503 / fallback | Pass |
+| T83 | UI write gate | Enabling requires exact phrase and persists only `allow_write` | Correct | Pass |
+| T84 | UI write gate | Refuses while turn is running and when env override conflicts | 409 | Pass |
+| T85 | UI write gate | Policy rewrite changes only the `allow_write` value | Correct | Pass |
+| T86 | UI write gate | Gate change restarts catalog and session runtimes | Restarted | Pass |
 
-The table lists 35 checks but 29 test methods: several methods assert multiple cases
-(parametrised loops) and the MCP test method covers T30–T34.
+The table lists 86 checks but 80 test methods: several methods assert multiple cases
+(parametrised loops, the MCP test method covering T30–T34, and multiple endpoint assertions
+in the UI API tests), while the 18 UI backend tests cover T36–T53, the 10 adapter tests
+cover T54–T63 and the 23 UI feature tests cover T64–T86. Table 10 summarises the UI control
+surfaces; live browser smoke runs additionally verified the chat timeline, approval modal,
+denial flow, stop/retry/regenerate resync, SQLite session list/trash/export, older-history
+pagination, settings timeout save, theme/language persistence and the audit/system views.
 
 ## 6.4 End-to-end laboratory
 
@@ -1178,6 +1519,26 @@ called `nginx_list_parameters` and `nginx_set_parameter(..., dry_run=true)`, sho
 diff to `/etc/nginx/conf.d/99-linux-agent.conf`, and did not create the file. This is the
 intended behaviour when write mode is disabled.
 
+The same flows were exercised through the desktop UI. A health prompt produced a chat
+timeline with `system_overview`, `disk_usage` and `service_status` cards and a grounded
+answer (Ubuntu 26.04.1 LTS, 8 cores, 83% root disk, nginx active with nine workers). A
+write-oriented prompt triggered the approval modal with the dry-run diff for
+`keepalive_timeout = 65`; denying it emitted `approval_resolved` and `tool_result` events
+with the denial reason, wrote an `approval_decision` audit entry, and rendered the denied
+tool card in the timeline.
+
+Additional live smoke runs covered the added product features without touching privileged
+host files: restoring a persisted conversation from SQLite after backend restart; searching,
+renaming, pinning, soft-deleting, restoring from Trash and hard-deleting sessions; exporting
+Markdown/JSON downloads; stopping a running turn and observing the `cancelled` timeline
+status; recovering from an LLM error with Retry (history reset, detail resync and SSE
+restart); regenerating an answer; loading 600 recent events from a seeded 750-event session
+and paging the older 150 events with scroll anchoring; saving an approval timeout (90 s,
+then restored to 120 s); switching dark/light theme and English/Vietnamese with
+`localStorage` persistence; and seeing the keyring-unavailable status (503 on save) while
+environment key detection still works. Screenshots are in `docs/screenshots/`
+(Figures 7–13).
+
 ## 6.6 Performance
 
 The following numbers were measured on the test host with the MCP server over stdio. Each
@@ -1195,7 +1556,11 @@ tool was called three times; the median is shown.
 
 The dominant cost is the LLM API, not Linux. Tool latency is well below the NFR4 target of
 500 ms. A configuration apply in the lab took ~82 ms plus the server's 1 s write throttle;
-the throttle is a safety feature, not a performance problem.
+the throttle is a safety feature, not a performance problem. The desktop UI's backend adds
+only in-process event dispatch and SSE framing around the same tool calls; the initial
+bootstrap (host snapshot, policy, tool list, session creation) completes within a couple of
+seconds on the test host, and the approval preview is one extra dry-run tool call before
+the modal opens.
 
 ## 6.7 Security evaluation
 
@@ -1216,6 +1581,34 @@ The tests and manual review checked:
   `"ok": true` appear in the server audit.
 - **Secret redaction:** `db_password`, `api_key`, bearer tokens and private keys are
   replaced.
+- **Local UI token:** all UI API routes except `/api/health` return `401` without the
+  correct per-launch `X-UI-Token`; the token is never written to localStorage or browser
+  history.
+- **Local UI origin/headers:** a request with `Origin: https://evil.example` returns `403`;
+  loopback and Tauri origins return `200`. Responses include CSP with `frame-ancestors
+  'none'`, `X-Frame-Options: DENY`, `nosniff`, `no-referrer` and `no-store`.
+- **UI approval state machine:** previews always run with `dry_run=true`; IDs are
+  single-use and session-bound; a second decision returns `404`; an expired request returns
+  `410` and resolves denied; a timed-out request denies automatically. Denial is recorded
+  in the audit log and blocks the tool call even though the browser requested it.
+- **Config adapters:** invalid PostgreSQL/Redis/SSH/cron/Compose/systemd samples and path
+  traversal are rejected before writing; dry-run creates no file or backup; apply writes
+  atomically with a timestamped backup; a failed post-write test restores the previous
+  content; rollback restores files and deletes files that were originally absent.
+- **Sampled host adapter validation:** adapter validation runs in tests against temporary
+  files and fake roots; external commands (`sshd -t`, `systemd-analyze verify`,
+  `docker compose config`) are invoked only when installed, otherwise static validation
+  still applies. No privileged config on the host was modified during tests.
+- **Settings and keyring:** provider/model/timeout inputs are validated; settings persist
+  in SQLite across backend instances; the keyring is checked before environment variables;
+  missing OS keyring access returns `503` rather than falling back to plaintext storage.
+- **Guarded write gate:** changing `allow_write` requires the exact phrase
+  `ENABLE WRITE ACCESS`, is refused while any turn is running, is refused when
+  `LINUX_AGENT_ALLOW_WRITE` conflicts, rewrites only that policy value, and restarts
+  catalog/session runtimes so the effective policy is consistent.
+- **Token and persistence boundaries:** settings, export, cancel/retry/regenerate and
+  history routes are token-gated; the UI token is never written to localStorage or history;
+  only theme/language preferences are stored locally.
 
 The remaining risks are discussed below.
 
@@ -1236,6 +1629,13 @@ The evaluation also shows the limits of a small project:
   but do not eliminate this variance.
 - Syntax validation is not intent validation. A human still decides whether 20 MB is the
   right limit for the application.
+- The desktop UI makes the approval boundary tangible: the diff and arguments come from
+  the backend preview, and a denial is enforced server-side, not by hiding a button. The
+  live smoke run also confirmed that the existing `allow_write = false` gate still rejects
+  approved writes, which is the intended defence-in-depth behaviour.
+- The persisted session and settings layer stayed compatible with the security model:
+  SQLite stores conversation/settings data but never provider keys or the launch token;
+  reopening restores context while MCP runtimes still start on demand.
 
 <div style="page-break-after: always;"></div>
 
@@ -1253,6 +1653,15 @@ The evaluation also shows the limits of a small project:
   touching the host. It also makes the demo reproducible on a machine where sudo is not
   available.
 - **Audit by default.** The JSONL trail is easy to inspect and was useful during debugging.
+- **A desktop UI over the same boundary.** The Tauri/React client reuses the existing MCP
+  agent and tools; backend-held approval futures and SSE replay gave a responsive timeline
+  without adding a second privileged path.
+- **Durable, paged sessions.** SQLite persistence, event paging and explicit turn controls
+  (stop/retry/regenerate) made long conversations recoverable without trimming the
+  authoritative history.
+- **Config adapters with one shared safety engine.** PostgreSQL, Redis, SSH, cron, Compose
+  and systemd each add validation semantics while reusing dry-run, timestamped backup,
+  atomic writes, external tests and rollback, keeping review cost low.
 
 ## 7.2 Limitations
 
@@ -1260,14 +1669,17 @@ The evaluation also shows the limits of a small project:
 |---|---|---|
 | No built-in HTTP authentication | Streamable HTTP is localhost-only by default; exposing it is unsafe | OAuth 2.1, mTLS, or an authenticated reverse proxy |
 | LLM provider trust | Prompts and tool results leave the host | Local model option, redaction before sending, provider policy review |
-| Approval fatigue | Users may press `y` without reading | Show a compact diff, require typing the parameter name for high-risk changes |
+| Approval fatigue | Users may click Approve without reading, even with the diff modal | Require typing the parameter name for high-risk changes; per-tool risk levels |
+| Single-user local UI | The token is per launch and not a multi-user login; closing the app ends local API access | Add user accounts and role-based access if the UI is ever shared or remote |
+| OS keyring dependency | Saving keys requires Python `keyring` or `secret-tool` plus a Secret Service; some headless hosts lack one | Install libsecret/keyring, document environment fallback, or add a platform-specific secret backend |
 | Audit is local and append-only | A root compromise can alter it | Remote syslog, hash chaining, signed audit entries |
 | Redaction is heuristic | Unusual secret formats may leak | Structured config parsers, secret scanners, deny-by-default for sensitive files |
-| nginx only | The config helper is service-specific | Add declarative adapters for other services with their own validators |
-| Syntax validation only | `nginx -t` cannot know business intent | Policy tests, canary deployment, health checks after reload |
+| nginx service helper plus config adapters | Service actions are generic but nginx parameter editing is specialised; adapters cover six formats and rely on optional external tests when installed | Expand adapter-specific semantic checks and add canary health checks |
+| Syntax validation only | `nginx -t` or adapter tests cannot know business intent | Policy tests, canary deployment, health checks after reload |
 | No multi-file transaction | A change is atomic per file, not across services | Transaction manager with a global rollback plan |
 | Root helper risk | A bug in the helper runs as root | Minimal shell, ShellCheck, fuzzing, privilege drop, systemd sandboxing |
 | Model nondeterminism | The same prompt may take different paths | Deterministic tool prompts, schema validation, replay tests |
+| Partial localization | Main navigation, chat, sidebar, approval and settings are translated; detailed audit/system panels retain English labels | Complete translation coverage and automated i18n key checks |
 
 ## 7.3 Future work
 
@@ -1277,16 +1689,18 @@ The evaluation also shows the limits of a small project:
    time-bound approvals and change windows.
 3. **Richer confirmation.** For destructive actions, require a one-time approval token
    generated by the server, so the model cannot self-approve even if the CLI is bypassed.
-4. **More service adapters.** PostgreSQL, Redis, SSH, cron and Docker Compose, each with a
-   service-specific validator and rollback plan.
+4. **Deeper adapter testing.** Extend PostgreSQL, Redis, SSH, cron, Compose and systemd
+   adapters with richer semantic checks, more external test integration and cross-service
+   transaction plans.
 5. **Sandboxed execution.** Use `systemd-run` with `DynamicUser`, `ProtectSystem`,
    `PrivateTmp` and a read-only filesystem for non-privileged tools.
 6. **Local model support.** Add Ollama or vLLM so the project can run without sending data
    to a cloud provider.
 7. **Evaluation benchmark.** Build a small set of 30–50 Linux tasks with expected tool
    sequences and safety outcomes, and measure success, tool errors and approval rate.
-8. **Web UI.** A browser UI with a diff view, approval buttons and an audit timeline would
-   make the demo more accessible.
+8. **Desktop packaging and accessibility.** Produce signed `.deb`/AppImage packages,
+   complete Vietnamese/English coverage, and add keyboard-driven navigation and
+   screen-reader polish.
 9. **Remote audit.** Ship JSONL to a remote syslog or object store with hash chaining.
 10. **Formal threat model.** Extend the informal table into STRIDE or LINDDUN and test the
     HTTP transport with an authenticated proxy.
@@ -1313,11 +1727,19 @@ helper. The design treats the model as untrusted: no shell, typed tools, two val
 layers, allow-lists, dry-run defaults, human approval, backups, automatic rollback and an
 audit trail.
 
-The evaluation is reproducible. Twenty-nine automated tests pass, including an end-to-end
-MCP stdio test and a lab write/rollback test. A real-host run produced an evidence-based
-health summary and a dry-run diff without changing the host. The isolated lab applied a
-20 MB upload limit, verified it, created a timestamped backup and rolled it back without
-root.
+The evaluation is reproducible. Eighty automated tests pass, including an end-to-end MCP
+stdio test, ten config-adapter tests, eighteen desktop-UI backend tests, twenty-three UI
+feature tests and a lab write/rollback test. A real-host run produced an evidence-based
+health summary and a dry-run diff without changing the host. The native desktop UI presented
+the same turn as a tool timeline, showed a dry-run diff in an approval modal, enforced
+denial in the backend and audit log, persisted sessions/settings in SQLite, supported
+search/rename/pin/trash/restore/export, older-event pagination and stop/retry/regenerate
+with a visible cancelled state, managed provider/model/timeout settings, OS-keyring API
+keys and a phrase-guarded write gate, and exposed the audit trail and host dashboard. The
+isolated lab applied a 20 MB upload limit, verified it, created a timestamped backup and
+rolled it back without root. Configuration-file adapters extended the same dry-run,
+validation, backup/test and rollback discipline to PostgreSQL, Redis, SSH, cron, Docker
+Compose and systemd unit files.
 
 The main lesson is that the hard part of agentic Linux administration is not the LLM call.
 It is the boundary: deciding what the model may ask for, validating it independently,
@@ -1350,12 +1772,18 @@ boundary, and a small amount of careful engineering makes it usable for a course
 14. Course textbook, chapters 23–37 (server services).
 15. Python Software Foundation. *subprocess, tomllib, asyncio documentation.*
     <https://docs.python.org/3/>
+16. Tauri. *Tauri 2 documentation.* <https://v2.tauri.app/>
+17. Meta Open Source. *React documentation.* <https://react.dev/>
+18. Encode. *Starlette and Uvicorn documentation.* <https://www.starlette.io/>,
+    <https://www.uvicorn.org/>
+19. Tailwind Labs. *Tailwind CSS v4 documentation.* <https://tailwindcss.com/docs>
+20. Vite. *Vite documentation.* <https://vite.dev/>
 
 <div style="page-break-after: always;"></div>
 
 # 10. Appendices
 
-## Appendix A — Tool catalog (23 tools)
+## Appendix A — Tool catalog (31 tools)
 
 | # | Tool | Read-only | Purpose |
 |---:|---|---|---|
@@ -1382,6 +1810,14 @@ boundary, and a small amount of careful engineering makes it usable for a course
 | 21 | `service_action` | no | Allow-listed systemd action |
 | 22 | `nginx_set_parameter` | no | Validated nginx change |
 | 23 | `nginx_rollback` | no | Restore a backup |
+| 24 | `config_adapters` | yes | List adapters, roots and backup paths |
+| 25 | `config_file_read` | yes | Confined, redacted managed config read |
+| 26 | `config_file_validate` | yes | Run adapter validator on current/proposed content |
+| 27 | `config_file_test` | yes | Validator plus external adapter test when available |
+| 28 | `config_file_list_backups` | yes | Timestamped adapter backups |
+| 29 | `config_file_diff_backup` | yes | Backup vs current config diff |
+| 30 | `config_file_apply` | no | Validate, test, back up, atomically write, auto-rollback on failed test |
+| 31 | `config_file_rollback` | no | Restore adapter backup (or delete originally absent file) with safety backup |
 
 ## Appendix B — Policy file (excerpt)
 
@@ -1408,6 +1844,10 @@ use_sudo = true
 context = "http"
 pattern = "^(0|[1-9][0-9]{0,4}[kKmMgG]?)$"
 description = "Maximum request body size, for example 1m or 20m (0 = unlimited)."
+
+[config_adapters]
+roots = []
+backup_dir = "logs/config-backups"
 ```
 
 ## Appendix C — Commands
@@ -1428,8 +1868,14 @@ LINUX_AGENT_ALLOW_WRITE=1 .venv/bin/python agent.py
 .venv/bin/python server.py --transport streamable-http --host 127.0.0.1 --port 8000
 .venv/bin/python agent.py --transport streamable-http --url http://127.0.0.1:8000/mcp
 
+# Desktop UI
+make ui-tauri
+./ui/src-tauri/target/release/linux-agent
+make ui          # browser-only fallback: build ui/dist, start local backend, open browser
+
 # Tests and lab
 make test
+make check
 bash scripts/lab_demo.sh
 LAB_AGENT=1 bash scripts/lab_demo.sh
 ```
@@ -1439,16 +1885,20 @@ LAB_AGENT=1 bash scripts/lab_demo.sh
 ```text
 $ .venv/bin/python -m unittest discover -v
 ...
-Ran 29 tests in 4.394s
+Ran 80 tests in 6.345s
 
 OK
 ```
+
+Full captured output is stored in `docs/evidence/test-run.txt`.
 
 ## Appendix E — Demo evidence
 
 The full isolated-lab transcript is stored in `docs/evidence/lab-demo.txt`. The report's
 Chapter 6 quotes the apply, verify, backup and rollback sections. The real-host read-only
-run is reproducible with the prompt in Section 6.5.
+run is reproducible with the prompt in Section 6.5. Desktop UI screenshots are stored in
+`docs/screenshots/` (`chat-light.png`, `chat-dark.png`, `approval.png`,
+`tool-denied.png`, `audit.png`, `system.png`, `settings.png`).
 
 ## Appendix F — Group work allocation (template)
 
@@ -1469,9 +1919,10 @@ run is reproducible with the prompt in Section 6.5.
 | Research agentic AI architecture and tool use | Chapters 2 and 4 |
 | Study MCP or another tool-integration mechanism | Sections 2.3 and 5.3 |
 | Deploy an MCP server in Linux | `server.py`, stdio and HTTP transports |
-| Develop several practical tools | 23 tools, Appendix A |
-| Integrate the tools with an AI agent | `linux_agent/agent/`, Groq function calling |
+| Develop several practical tools | 31 tools (26 read-only + 5 write), Appendix A |
+| Integrate the tools with an AI agent | `linux_agent/agent/`, Groq/OpenAI-compatible function calling |
 | Demonstrate real interaction with Linux services | Chapters 6, `docs/demo.md`, evidence |
+| Demonstrate a complete agentic AI application on Linux | Chapters 4–5 desktop UI, `ui/`, `linux_agent/ui/`, screenshots, 80 tests |
 
 ---
 

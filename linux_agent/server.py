@@ -11,7 +11,7 @@ from mcp.server.fastmcp import FastMCP
 from .audit import AuditLog
 from .config import Config, load_config
 from .runtime import Runtime
-from .tools import diagnostics, nginx, services
+from .tools import config_files, diagnostics, nginx, services
 
 DEFAULT_INSTRUCTIONS = """
 You are connected to the Linux Agent MCP server. Use read-only tools to inspect
@@ -34,6 +34,7 @@ def create_server(config: Config | None = None) -> FastMCP:
     diagnostics.register(mcp, runtime)
     services.register(mcp, runtime)
     nginx.register(mcp, runtime)
+    config_files.register(mcp, runtime)
 
     @mcp.resource("linux://policy", mime_type="application/json")
     def policy_resource() -> str:

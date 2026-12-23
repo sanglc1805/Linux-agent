@@ -179,7 +179,7 @@ blockquote { border-left: 5px solid var(--accent); color: var(--muted); padding-
 .pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 13px; background: #e0f2fe; color: #075985; }
 .pill.write { background: #fef3c7; color: #92400e; }
 footer { color: #64748b; font-size: 12px; }
-;" data-marpit-pagination-total="29" data-size="16:9">
+;" data-marpit-pagination-total="35" data-size="16:9">
 <h2 id="agenda">Agenda</h2>
 <ol>
 <li>Problem and objectives</li>
@@ -187,6 +187,7 @@ footer { color: #64748b; font-size: 12px; }
 <li>Architecture and trust boundaries</li>
 <li>Tools and the nginx helper</li>
 <li>Agent, approval, audit</li>
+<li>Desktop UI, sessions, settings, adapters</li>
 <li>Demonstration</li>
 <li>Testing, performance and security</li>
 <li>Limitations and future work</li>
@@ -278,7 +279,7 @@ blockquote { border-left: 5px solid var(--accent); color: var(--muted); padding-
 .pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 13px; background: #e0f2fe; color: #075985; }
 .pill.write { background: #fef3c7; color: #92400e; }
 footer { color: #64748b; font-size: 12px; }
-;" data-marpit-pagination-total="29" data-size="16:9">
+;" data-marpit-pagination-total="35" data-size="16:9">
 <h2 id="the-problem">The problem</h2>
 <div class="two">
 <div>
@@ -384,7 +385,7 @@ blockquote { border-left: 5px solid var(--accent); color: var(--muted); padding-
 .pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 13px; background: #e0f2fe; color: #075985; }
 .pill.write { background: #fef3c7; color: #92400e; }
 footer { color: #64748b; font-size: 12px; }
-;" data-marpit-pagination-total="29" data-size="16:9">
+;" data-marpit-pagination-total="35" data-size="16:9">
 <h2 id="objectives">Objectives</h2>
 <div class="three">
 <div class="card">
@@ -393,11 +394,11 @@ footer { color: #64748b; font-size: 12px; }
 </div>
 <div class="card">
 <h3 id="build">Build</h3>
-<p>An MCP server, 23 tools, a Groq agent, safe service and nginx automation.</p>
+<p>An MCP server, 31 tools, a Groq/OpenAI-compatible agent, safe service/nginx automation, six config-file adapters, plus a Tauri + React desktop UI.</p>
 </div>
 <div class="card">
 <h3 id="prove">Prove</h3>
-<p>29 tests, a real-host demo, an isolated apply/rollback lab, audit evidence.</p>
+<p>80 tests, a real-host demo, an isolated apply/rollback lab, UI screenshots and audit evidence.</p>
 </div>
 </div>
 <p><strong>Course requirement:</strong> an extra shell script that changes service configuration<br />
@@ -485,7 +486,7 @@ blockquote { border-left: 5px solid var(--accent); color: var(--muted); padding-
 .pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 13px; background: #e0f2fe; color: #075985; }
 .pill.write { background: #fef3c7; color: #92400e; }
 footer { color: #64748b; font-size: 12px; }
-;" data-marpit-pagination-total="29" data-size="16:9">
+;" data-marpit-pagination-total="35" data-size="16:9">
 <h2 id="background-the-agent-loop">Background: the agent loop</h2>
 <div class="two">
 <div>
@@ -586,7 +587,7 @@ blockquote { border-left: 5px solid var(--accent); color: var(--muted); padding-
 .pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 13px; background: #e0f2fe; color: #075985; }
 .pill.write { background: #fef3c7; color: #92400e; }
 footer { color: #64748b; font-size: 12px; }
-;" data-marpit-pagination-total="29" data-size="16:9">
+;" data-marpit-pagination-total="35" data-size="16:9">
 <h2 id="background-mcp">Background: MCP</h2>
 <div class="two">
 <div>
@@ -713,7 +714,7 @@ blockquote { border-left: 5px solid var(--accent); color: var(--muted); padding-
 .pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 13px; background: #e0f2fe; color: #075985; }
 .pill.write { background: #fef3c7; color: #92400e; }
 footer { color: #64748b; font-size: 12px; }
-;" data-marpit-pagination-total="29" data-size="16:9">
+;" data-marpit-pagination-total="35" data-size="16:9">
 <h2 id="architecture">Architecture</h2>
 <p><img src="diagrams/architecture.svg" alt="" style="width:900px;" /></p>
 <p><span class="small">Agent (Groq + MCP client) → MCP server (FastMCP) → read-only commands or<br />
@@ -801,7 +802,7 @@ blockquote { border-left: 5px solid var(--accent); color: var(--muted); padding-
 .pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 13px; background: #e0f2fe; color: #075985; }
 .pill.write { background: #fef3c7; color: #92400e; }
 footer { color: #64748b; font-size: 12px; }
-;" data-marpit-pagination-total="29" data-size="16:9">
+;" data-marpit-pagination-total="35" data-size="16:9">
 <h2 id="trust-boundaries">Trust boundaries</h2>
 <p><img src="diagrams/trust-boundaries.svg" alt="" style="width:900px;" /></p>
 <p><span class="small">The model is untrusted. The server validates; the helper validates again;<br />
@@ -889,27 +890,28 @@ blockquote { border-left: 5px solid var(--accent); color: var(--muted); padding-
 .pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 13px; background: #e0f2fe; color: #075985; }
 .pill.write { background: #fef3c7; color: #92400e; }
 footer { color: #64748b; font-size: 12px; }
-;" data-marpit-pagination-total="29" data-size="16:9">
-<h2 id="23-tools-three-risk-classes">23 tools, three risk classes</h2>
+;" data-marpit-pagination-total="35" data-size="16:9">
+<h2 id="31-tools-three-risk-classes">31 tools, three risk classes</h2>
 <div class="three">
 <div class="card good">
-<h3 id="read-only-20">Read-only (20)</h3>
-<p><code>system_overview</code>, <code>service_status</code>, <code>service_logs</code>, <code>failed_units</code>, <code>disk_usage</code>,<br />
-<code>process_top</code>, <code>network_overview</code>, <code>listening_ports</code>, <code>http_probe</code>, <code>package_info</code>,<br />
-<code>read_config</code>, <code>container_list</code>, <code>container_logs</code>, <code>nginx_info</code>, <code>nginx_*</code> reads.</p>
+<h3 id="read-only-26">Read-only (26)</h3>
+<p>Host/systemd/network/package/file reads, Docker, <code>nginx_*</code> reads, plus <code>config_adapters</code>, <code>config_file_read</code>, <code>config_file_validate/test</code>, <code>config_file_list_backups</code>, <code>config_file_diff_backup</code>.</p>
 </div>
 <div class="card warn">
-<h3 id="controlled-writes-3">Controlled writes (3)</h3>
+<h3 id="controlled-writes-5">Controlled writes (5)</h3>
 <p><code>service_action</code> <span class="pill write">dry-run</span></p>
 <p><code>nginx_set_parameter</code> <span class="pill write">dry-run</span></p>
 <p><code>nginx_rollback</code> <span class="pill write">dry-run</span></p>
+<p><code>config_file_apply</code> <span class="pill write">dry-run</span></p>
+<p><code>config_file_rollback</code> <span class="pill write">dry-run</span></p>
 </div>
 <div class="card">
 <h3 id="mcp-extras">MCP extras</h3>
-<p><strong>Resources:</strong> host summary, policy, nginx values, <code>logs/{unit}</code>.</p>
-<p><strong>Prompts:</strong> triage, safe nginx change, health report.</p>
+<p><strong>5 resources/templates:</strong> host summary, policy, nginx values, config adapters, <code>logs/{unit}</code>.</p>
+<p><strong>3 prompts:</strong> triage, safe nginx change, health report.</p>
 </div>
 </div>
+<p><span class="small">Adapters: PostgreSQL (<code>postgresql.conf</code>, <code>pg_hba.conf</code>), Redis (<code>redis.conf</code>), SSH (<code>sshd_config</code>), cron (<code>/etc/cron.d</code>), Docker Compose, systemd units.</span></p>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="10" data-paginate="true" data-theme="default" data-style=":root {
   --ink: #0f172a;
@@ -993,7 +995,7 @@ blockquote { border-left: 5px solid var(--accent); color: var(--muted); padding-
 .pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 13px; background: #e0f2fe; color: #075985; }
 .pill.write { background: #fef3c7; color: #92400e; }
 footer { color: #64748b; font-size: 12px; }
-;" data-marpit-pagination-total="29" data-size="16:9">
+;" data-marpit-pagination-total="35" data-size="16:9">
 <h2 id="policy-is-data-not-code">Policy is data, not code</h2>
 <pre is="marp-pre" data-auto-scaling="downscale-only"><code class="language-toml"><span class="hljs-section">[security]</span>
 <span class="hljs-attr">allow_write</span> = <span class="hljs-literal">false</span>
@@ -1007,6 +1009,10 @@ footer { color: #64748b; font-size: 12px; }
 <span class="hljs-section">[nginx.parameters.client_max_body_size]</span>
 <span class="hljs-attr">context</span> = <span class="hljs-string">&quot;http&quot;</span>
 <span class="hljs-attr">pattern</span> = <span class="hljs-string">&quot;^(0|[1-9][0-9]{0,4}[kKmMgG]?)$&quot;</span>
+
+<span class="hljs-section">[config_adapters]</span>
+<span class="hljs-attr">roots</span> = []
+<span class="hljs-attr">backup_dir</span> = <span class="hljs-string">&quot;logs/config-backups&quot;</span>
 </code></pre>
 <div class="two">
 <div class="card">
@@ -1018,7 +1024,8 @@ footer { color: #64748b; font-size: 12px; }
 </div>
 <div class="card">
 <p><strong>Environment overrides</strong></p>
-<p><code>LINUX_AGENT_ALLOW_WRITE=1</code>, <code>LINUX_AGENT_HELPER_DIR</code>, <code>GROQ_MODEL</code>, …</p>
+<p><code>LINUX_AGENT_ALLOW_WRITE=1</code>, <code>LINUX_AGENT_HELPER_DIR</code>, <code>GROQ_MODEL</code>,<br />
+<code>LINUX_AGENT_CONFIG_ROOTS</code>, <code>LINUX_AGENT_APPROVAL_TIMEOUT</code>, …</p>
 </div>
 </div>
 </section>
@@ -1104,7 +1111,7 @@ blockquote { border-left: 5px solid var(--accent); color: var(--muted); padding-
 .pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 13px; background: #e0f2fe; color: #075985; }
 .pill.write { background: #fef3c7; color: #92400e; }
 footer { color: #64748b; font-size: 12px; }
-;" data-marpit-pagination-total="29" data-size="16:9">
+;" data-marpit-pagination-total="35" data-size="16:9">
 <h2 id="the-required-shell-script-nginx_paramsh">The required shell script: <code>nginx_param.sh</code></h2>
 <div class="two">
 <div>
@@ -1215,7 +1222,7 @@ blockquote { border-left: 5px solid var(--accent); color: var(--muted); padding-
 .pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 13px; background: #e0f2fe; color: #075985; }
 .pill.write { background: #fef3c7; color: #92400e; }
 footer { color: #64748b; font-size: 12px; }
-;" data-marpit-pagination-total="29" data-size="16:9">
+;" data-marpit-pagination-total="35" data-size="16:9">
 <h2 id="change-safety-backup-test-rollback">Change safety: backup, test, rollback</h2>
 <pre is="marp-pre" data-auto-scaling="downscale-only"><code class="language-text">set(param, value) →
   validate param + value
@@ -1315,7 +1322,7 @@ blockquote { border-left: 5px solid var(--accent); color: var(--muted); padding-
 .pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 13px; background: #e0f2fe; color: #075985; }
 .pill.write { background: #fef3c7; color: #92400e; }
 footer { color: #64748b; font-size: 12px; }
-;" data-marpit-pagination-total="29" data-size="16:9">
+;" data-marpit-pagination-total="35" data-size="16:9">
 <h2 id="agent-implementation">Agent implementation</h2>
 <div class="two">
 <div>
@@ -1331,10 +1338,10 @@ footer { color: #64748b; font-size: 12px; }
 <div>
 <h3 id="cli">CLI</h3>
 <pre is="marp-pre" data-auto-scaling="downscale-only"><code class="language-bash">.venv/bin/python agent.py
-.venv/bin/python agent.py --list-tools
-.venv/bin/python agent.py --prompt <span class="hljs-string">&quot;...&quot;</span>
-.venv/bin/python agent.py --transport streamable-http \
-  --url http://127.0.0.1:8000/mcp
+.venv/bin/python agent.py <span class="hljs-attr">--list-tools</span>
+.venv/bin/python agent.py <span class="hljs-attr">--prompt</span> <span class="hljs-string">&quot;...&quot;</span>
+.venv/bin/python agent.py <span class="hljs-attr">--transport</span> streamable-http \
+  <span class="hljs-attr">--url</span> http://127.0.0.1:8000/mcp
 </code></pre>
 <p>Interactive: <code>/tools</code>, <code>/reset</code>, <code>/audit</code>, <code>/policy</code>, <code>/quit</code>.</p>
 </div>
@@ -1422,7 +1429,7 @@ blockquote { border-left: 5px solid var(--accent); color: var(--muted); padding-
 .pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 13px; background: #e0f2fe; color: #075985; }
 .pill.write { background: #fef3c7; color: #92400e; }
 footer { color: #64748b; font-size: 12px; }
-;" data-marpit-pagination-total="29" data-size="16:9">
+;" data-marpit-pagination-total="35" data-size="16:9">
 <h2 id="human-approval">Human approval</h2>
 <div class="two">
 <div>
@@ -1527,7 +1534,7 @@ blockquote { border-left: 5px solid var(--accent); color: var(--muted); padding-
 .pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 13px; background: #e0f2fe; color: #075985; }
 .pill.write { background: #fef3c7; color: #92400e; }
 footer { color: #64748b; font-size: 12px; }
-;" data-marpit-pagination-total="29" data-size="16:9">
+;" data-marpit-pagination-total="35" data-size="16:9">
 <h2 id="audit-and-observability">Audit and observability</h2>
 <div class="two">
 <div>
@@ -1638,23 +1645,24 @@ blockquote { border-left: 5px solid var(--accent); color: var(--muted); padding-
 .pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 13px; background: #e0f2fe; color: #075985; }
 .pill.write { background: #fef3c7; color: #92400e; }
 footer { color: #64748b; font-size: 12px; }
-;" data-marpit-pagination-total="29" data-size="16:9">
-<h2 id="demo-1--real-host-health-check">Demo 1 — real host health check</h2>
-<pre is="marp-pre" data-auto-scaling="downscale-only"><code class="language-text">you&gt; Give me a short health summary: host, uptime, disk usage,
-     and whether nginx is running. Use the tools.
-</code></pre>
+;" data-marpit-pagination-total="35" data-size="16:9">
+<h2 id="desktop-ui--tauri--react-over-the-same-boundary">Desktop UI — Tauri + React over the same boundary</h2>
 <div class="two">
-<div class="card">
-<p><strong>Tool path</strong></p>
-<p><code>system_overview</code> → <code>disk_usage</code> → <code>service_status(&quot;nginx.service&quot;)</code></p>
+<div>
+<p><img src="screenshots/chat-dark.png" alt="" style="width:470px;" /></p>
+<p><span class="small">Chat timeline with live MCP tool cards (dark theme).</span></p>
 </div>
-<div class="card good">
-<p><strong>Observed</strong></p>
-<p>Host <code>lcsang-G3-3590</code> · Ubuntu 26.04 · nginx active since 21:43:45 · <code>/</code> 89% used ·<br />
-14.9 GiB RAM · systemd running.</p>
+<div>
+<h3 id="native-linux-desktop-client">Native Linux desktop client</h3>
+<ul>
+<li><strong>Tauri 2 shell:</strong> picks a free loopback port, random per-launch token, spawns the backend, navigates and shows the window.</li>
+<li><strong>Python backend:</strong> Starlette + Uvicorn on <code>127.0.0.1</code>, <code>X-UI-Token</code>, Origin allow-list, CSP; SQLite store + OS keyring.</li>
+<li><strong>React + TypeScript + Tailwind:</strong> chat timeline, audit, host dashboard, settings, dark/light theme, English/Vietnamese.</li>
+<li><strong>SSE</strong> with sequence replay and reconnect resync; history paged from SQLite instead of trimming.</li>
+<li>Same <code>MCPAgent</code>, MCP stdio server, policy, approval gate and audit log as the CLI.</li>
+</ul>
 </div>
 </div>
-<p><span class="small">The answer quoted real tool output; no invented values.</span></p>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="17" data-paginate="true" data-theme="default" data-style=":root {
   --ink: #0f172a;
@@ -1738,18 +1746,14 @@ blockquote { border-left: 5px solid var(--accent); color: var(--muted); padding-
 .pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 13px; background: #e0f2fe; color: #075985; }
 .pill.write { background: #fef3c7; color: #92400e; }
 footer { color: #64748b; font-size: 12px; }
-;" data-marpit-pagination-total="29" data-size="16:9">
-<h2 id="demo-2--dry-run-no-change">Demo 2 — dry run, no change</h2>
-<pre is="marp-pre" data-auto-scaling="downscale-only"><code class="language-text">you&gt; Plan a safe change of nginx client_max_body_size to 20m.
-     Inspect current values, then show the dry-run diff.
-</code></pre>
-<pre is="marp-pre" data-auto-scaling="downscale-only"><code class="language-diff"><span class="hljs-comment">--- /etc/nginx/conf.d/99-linux-agent.conf (current: absent)</span>
-<span class="hljs-comment">+++ /etc/nginx/conf.d/99-linux-agent.conf (proposed)</span>
-<span class="hljs-addition">+# Managed by linux-agent - manual edits will be overwritten.</span>
-<span class="hljs-addition">+# Backups are stored in /var/backups/linux-agent/nginx.</span>
-<span class="hljs-addition">+client_max_body_size 20m;</span>
-</code></pre>
-<p><strong>No file created. No reload. Approval not requested for a dry run.</strong></p>
+;" data-marpit-pagination-total="35" data-size="16:9">
+<h2 id="approval-in-the-desktop-ui">Approval in the desktop UI</h2>
+<p><img src="screenshots/approval.png" alt="" style="width:780px;" /></p>
+<ul>
+<li>Backend runs <code>dry_run=true</code> first to build the preview; the modal shows arguments, unified diff and a countdown.</li>
+<li>Decisions: <strong>Deny</strong>, <strong>Approve once</strong>, <strong>Approve for session</strong>; IDs are one-time and session-bound.</li>
+<li>Timeout <strong>120 s → deny</strong> (editable 5–900 s in Settings). Approval authorises one call; the server policy still applies.</li>
+</ul>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="18" data-paginate="true" data-theme="default" data-style=":root {
   --ink: #0f172a;
@@ -1833,46 +1837,27 @@ blockquote { border-left: 5px solid var(--accent); color: var(--muted); padding-
 .pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 13px; background: #e0f2fe; color: #075985; }
 .pill.write { background: #fef3c7; color: #92400e; }
 footer { color: #64748b; font-size: 12px; }
-;" data-marpit-pagination-total="29" data-size="16:9">
-<h2 id="demo-3--lab-apply--rollback">Demo 3 — lab apply + rollback</h2>
-<pre is="marp-pre" data-auto-scaling="downscale-only"><code class="language-bash">bash scripts/lab_demo.sh          <span class="hljs-comment"># no root, isolated config</span>
-LAB_AGENT=1 bash scripts/lab_demo.sh   <span class="hljs-comment"># also one Groq turn</span>
-</code></pre>
-<table>
-<thead>
-<tr>
-<th>Step</th>
-<th>Result</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Dry run</td>
-<td>diff, no write</td>
-</tr>
-<tr>
-<td>Apply</td>
-<td><code>APPLIED 20m</code>, <code>nginx -t</code> passed, backup id</td>
-</tr>
-<tr>
-<td>Verify</td>
-<td><code>Value: 20m</code></td>
-</tr>
-<tr>
-<td>Backups</td>
-<td><code>id: 2026...</code>, <code>old=(unset)</code>, <code>new=20m</code></td>
-</tr>
-<tr>
-<td>Rollback</td>
-<td><code>ROLLED BACK</code>, safety backup</td>
-</tr>
-<tr>
-<td>Verify</td>
-<td><code>Value: unset</code></td>
-</tr>
-</tbody>
-</table>
-<p><span class="small">Full transcript: <code>docs/evidence/lab-demo.txt</code>.</span></p>
+;" data-marpit-pagination-total="35" data-size="16:9">
+<h2 id="persistent-sessions-and-turn-controls">Persistent sessions and turn controls</h2>
+<div class="two">
+<div class="card">
+<p><strong>SQLite (<code>data/ui.sqlite3</code>)</strong></p>
+<ul>
+<li>sessions, events, settings; reopen restores list and history</li>
+<li>search, rename, pin, soft delete → Trash/restore, permanent delete</li>
+<li>export Markdown / JSON</li>
+</ul>
+</div>
+<div class="card">
+<p><strong>Turn controls</strong></p>
+<ul>
+<li>Stop generating → <code>cancelled</code> status in timeline</li>
+<li>Retry last user message; Regenerate answer resyncs history/SSE</li>
+<li>older events paged 150 at a time (no history trimming)</li>
+</ul>
+</div>
+</div>
+<p><span class="small">MCP runtimes start on demand; restored sessions load recent events lazily. Token remains memory-only; only theme/language use localStorage.</span></p>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="19" data-paginate="true" data-theme="default" data-style=":root {
   --ink: #0f172a;
@@ -1956,51 +1941,19 @@ blockquote { border-left: 5px solid var(--accent); color: var(--muted); padding-
 .pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 13px; background: #e0f2fe; color: #075985; }
 .pill.write { background: #fef3c7; color: #92400e; }
 footer { color: #64748b; font-size: 12px; }
-;" data-marpit-pagination-total="29" data-size="16:9">
-<h2 id="testing">Testing</h2>
+;" data-marpit-pagination-total="35" data-size="16:9">
+<h2 id="settings-keyring-and-guarded-write-gate">Settings, keyring and guarded write gate</h2>
 <div class="two">
 <div>
-<h3 id="29-automated-tests">29 automated tests</h3>
-<table>
-<thead>
-<tr>
-<th>Area</th>
-<th style="text-align:right">Count</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Security, policy, params</td>
-<td style="text-align:right">10</td>
-</tr>
-<tr>
-<td>Agent approval policy</td>
-<td style="text-align:right">4</td>
-</tr>
-<tr>
-<td>nginx + service helpers</td>
-<td style="text-align:right">13</td>
-</tr>
-<tr>
-<td>MCP stdio integration</td>
-<td style="text-align:right">2</td>
-</tr>
-</tbody>
-</table>
-<p><code>Ran 29 tests in 4.394s — OK</code></p>
+<p><img src="screenshots/settings-slide.png" alt="" style="width:470px;" /></p>
+<p><span class="small">Provider/model, approval timeout, keyring status, effective policy, write gate, theme and language.</span></p>
 </div>
-<div class="card good">
-<h3 id="what-is-covered">What is covered</h3>
+<div class="card">
 <ul>
-<li>injection and traversal rejection</li>
-<li>secret redaction</li>
-<li>parameter bounds</li>
-<li>dry-run isolation</li>
-<li>failed <code>nginx -t</code> restore</li>
-<li>rollback</li>
-<li>write gate</li>
-<li>MCP tools/resources/prompts</li>
-<li>lab write path + audit</li>
+<li>Provider/model selection (<code>groq</code>/<code>openai</code>), editable timeout, persisted in SQLite.</li>
+<li>API keys stored in OS keyring (<code>keyring</code>/<code>secret-tool</code>); no plaintext fallback; environment is a read-only fallback.</li>
+<li>Enable writes only with the exact phrase <code>ENABLE WRITE ACCESS</code>; refused while a turn runs or an env override conflicts.</li>
+<li>Dark/light + English/Vietnamese; preferences in localStorage, token never persisted.</li>
 </ul>
 </div>
 </div>
@@ -2087,50 +2040,31 @@ blockquote { border-left: 5px solid var(--accent); color: var(--muted); padding-
 .pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 13px; background: #e0f2fe; color: #075985; }
 .pill.write { background: #fef3c7; color: #92400e; }
 footer { color: #64748b; font-size: 12px; }
-;" data-marpit-pagination-total="29" data-size="16:9">
-<h2 id="performance">Performance</h2>
-<table>
-<thead>
-<tr>
-<th>Operation</th>
-<th style="text-align:right">Median</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>system_overview</code></td>
-<td style="text-align:right">14.8 ms</td>
-</tr>
-<tr>
-<td><code>disk_usage</code></td>
-<td style="text-align:right">12.8 ms</td>
-</tr>
-<tr>
-<td><code>service_status</code></td>
-<td style="text-align:right">20.7 ms</td>
-</tr>
-<tr>
-<td><code>nginx_list_parameters</code></td>
-<td style="text-align:right">62.7 ms</td>
-</tr>
-<tr>
-<td><code>read_config</code></td>
-<td style="text-align:right">8.7 ms</td>
-</tr>
-<tr>
-<td><code>http_probe</code> localhost</td>
-<td style="text-align:right">18.6 ms</td>
-</tr>
-<tr>
-<td>Full LLM turn</td>
-<td style="text-align:right">~2.6 s</td>
-</tr>
-</tbody>
-</table>
+;" data-marpit-pagination-total="35" data-size="16:9">
+<h2 id="configuration-adapters">Configuration adapters</h2>
+<div class="two">
 <div class="card">
-<p><strong>The LLM dominates.</strong> Linux tools are fast; the network/model round-trip and the 1 s<br />
-write throttle are the visible costs. NFR target: tool calls under 500 ms.</p>
+<p><strong>Six families</strong></p>
+<ul>
+<li>PostgreSQL: <code>postgresql.conf</code>, <code>pg_hba.conf</code></li>
+<li>Redis: <code>redis.conf</code></li>
+<li>SSH: <code>sshd_config</code></li>
+<li>cron: <code>/etc/cron.d/*</code></li>
+<li>Docker Compose YAML</li>
+<li>systemd unit files</li>
+</ul>
 </div>
+<div class="card good">
+<p><strong>Shared safety engine</strong></p>
+<ul>
+<li>per-adapter validator + optional external test (<code>sshd -t</code>, <code>systemd-analyze verify</code>, <code>docker compose config</code>)</li>
+<li>dry-run diff, path confinement, atomic write</li>
+<li>timestamped backups under <code>logs/config-backups/&lt;adapter&gt;/</code></li>
+<li>auto-restore on failed post-write test; rollback includes originally absent files</li>
+</ul>
+</div>
+</div>
+<p><span class="small">8 MCP tools (6 read + 2 write); <code>config_file_apply</code> and <code>config_file_rollback</code> default to <code>dry_run=true</code> and require approval to apply.</span></p>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="21" data-paginate="true" data-theme="default" data-style=":root {
   --ink: #0f172a;
@@ -2214,41 +2148,16 @@ blockquote { border-left: 5px solid var(--accent); color: var(--muted); padding-
 .pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 13px; background: #e0f2fe; color: #075985; }
 .pill.write { background: #fef3c7; color: #92400e; }
 footer { color: #64748b; font-size: 12px; }
-;" data-marpit-pagination-total="29" data-size="16:9">
-<h2 id="security-analysis">Security analysis</h2>
-<div class="three">
-<div class="card good">
-<h3 id="defended">Defended</h3>
-<ul>
-<li>command injection</li>
-<li>option injection</li>
-<li>path traversal</li>
-<li>parameter injection</li>
-<li>secret leakage</li>
-<li>unapproved changes</li>
-<li>broken configs (rollback)</li>
-<li>untracked actions</li>
-</ul>
+;" data-marpit-pagination-total="35" data-size="16:9">
+<h2 id="audit-and-host-dashboard">Audit and host dashboard</h2>
+<div class="two">
+<div>
+<p><img src="screenshots/audit.png" alt="" style="width:470px;" /></p>
+<p><span class="small">Audit log: filters, search, expandable raw args/results.</span></p>
 </div>
-<div class="card warn">
-<h3 id="residual-risk">Residual risk</h3>
-<ul>
-<li>prompt injection in logs/config</li>
-<li>approval fatigue</li>
-<li>HTTP has no built-in auth</li>
-<li>redaction is heuristic</li>
-<li>audit is local</li>
-<li>syntax ≠ intent</li>
-</ul>
-</div>
-<div class="card bad">
-<h3 id="not-claimed">Not claimed</h3>
-<ul>
-<li>production multi-tenant safety</li>
-<li>protection from a compromised root</li>
-<li>protection from a malicious LLM provider</li>
-<li>correctness of the chosen value</li>
-</ul>
+<div>
+<p><img src="screenshots/system.png" alt="" style="width:470px;" /></p>
+<p><span class="small">System: metrics, managed nginx parameters, policy, 31-tool catalogue.</span></p>
 </div>
 </div>
 </section>
@@ -2334,31 +2243,23 @@ blockquote { border-left: 5px solid var(--accent); color: var(--muted); padding-
 .pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 13px; background: #e0f2fe; color: #075985; }
 .pill.write { background: #fef3c7; color: #92400e; }
 footer { color: #64748b; font-size: 12px; }
-;" data-marpit-pagination-total="29" data-size="16:9">
-<h2 id="limitations">Limitations</h2>
+;" data-marpit-pagination-total="35" data-size="16:9">
+<h2 id="demo-1--real-host-health-check">Demo 1 — real host health check</h2>
+<pre is="marp-pre" data-auto-scaling="downscale-only"><code class="language-text">you&gt; Give me a short health summary: host, uptime, disk usage,
+     and whether nginx is running. Use the tools.
+</code></pre>
 <div class="two">
-<div>
-<h3 id="technical">Technical</h3>
-<ul>
-<li>nginx is the only configurable service.</li>
-<li><code>nginx -t</code> validates syntax, not business intent.</li>
-<li>No built-in HTTP authentication.</li>
-<li>Audit is local and append-only, not tamper-proof.</li>
-<li>Redaction patterns are heuristic.</li>
-<li>One file transaction at a time.</li>
-</ul>
+<div class="card">
+<p><strong>Tool path</strong></p>
+<p><code>system_overview</code> → <code>disk_usage</code> → <code>service_status(&quot;nginx.service&quot;)</code></p>
 </div>
-<div>
-<h3 id="operational">Operational</h3>
-<ul>
-<li>Human approval is required for every apply.</li>
-<li>Model behaviour varies between runs.</li>
-<li>No benchmark for task success yet.</li>
-<li>A root helper bug would run as root.</li>
-<li>The project is a teaching platform, not a control plane.</li>
-</ul>
+<div class="card good">
+<p><strong>Observed</strong></p>
+<p>Host <code>lcsang-G3-3590</code> · Ubuntu 26.04 · nginx active since 21:43:45 · <code>/</code> 89% used ·<br />
+14.9 GiB RAM · systemd running.</p>
 </div>
 </div>
+<p><span class="small">The answer quoted real tool output; no invented values. The same prompt works in the desktop UI: <code>./ui/src-tauri/target/release/linux-agent</code>.</span></p>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="23" data-paginate="true" data-theme="default" data-style=":root {
   --ink: #0f172a;
@@ -2442,18 +2343,18 @@ blockquote { border-left: 5px solid var(--accent); color: var(--muted); padding-
 .pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 13px; background: #e0f2fe; color: #075985; }
 .pill.write { background: #fef3c7; color: #92400e; }
 footer { color: #64748b; font-size: 12px; }
-;" data-marpit-pagination-total="29" data-size="16:9">
-<h2 id="future-work">Future work</h2>
-<ol>
-<li><strong>Auth:</strong> OAuth 2.1 / mTLS for HTTP; per-user RBAC.</li>
-<li><strong>Policy engine:</strong> OPA/Rego, change windows, one-time approval tokens.</li>
-<li><strong>More services:</strong> PostgreSQL, Redis, SSH, cron, Compose — each with a validator.</li>
-<li><strong>Sandboxing:</strong> <code>systemd-run</code> with <code>DynamicUser</code>, <code>ProtectSystem</code>, <code>PrivateTmp</code>.</li>
-<li><strong>Local models:</strong> Ollama/vLLM for data-sensitive hosts.</li>
-<li><strong>Benchmark:</strong> 30–50 Linux tasks with safety outcomes.</li>
-<li><strong>Web UI:</strong> diff view, approval buttons, audit timeline.</li>
-<li><strong>Remote audit:</strong> hash chaining + remote syslog.</li>
-</ol>
+;" data-marpit-pagination-total="35" data-size="16:9">
+<h2 id="demo-2--dry-run-no-change">Demo 2 — dry run, no change</h2>
+<pre is="marp-pre" data-auto-scaling="downscale-only"><code class="language-text">you&gt; Plan a safe change of nginx client_max_body_size to 20m.
+     Inspect current values, then show the dry-run diff.
+</code></pre>
+<pre is="marp-pre" data-auto-scaling="downscale-only"><code class="language-diff"><span class="hljs-comment">--- /etc/nginx/conf.d/99-linux-agent.conf (current: absent)</span>
+<span class="hljs-comment">+++ /etc/nginx/conf.d/99-linux-agent.conf (proposed)</span>
+<span class="hljs-addition">+# Managed by linux-agent - manual edits will be overwritten.</span>
+<span class="hljs-addition">+# Backups are stored in /var/backups/linux-agent/nginx.</span>
+<span class="hljs-addition">+client_max_body_size 20m;</span>
+</code></pre>
+<p><strong>No file created. No reload. Approval not requested for a dry run.</strong></p>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="24" data-paginate="true" data-theme="default" data-style=":root {
   --ink: #0f172a;
@@ -2537,17 +2438,738 @@ blockquote { border-left: 5px solid var(--accent); color: var(--muted); padding-
 .pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 13px; background: #e0f2fe; color: #075985; }
 .pill.write { background: #fef3c7; color: #92400e; }
 footer { color: #64748b; font-size: 12px; }
-;" data-marpit-pagination-total="29" data-size="16:9">
+;" data-marpit-pagination-total="35" data-size="16:9">
+<h2 id="demo-3--lab-apply--rollback">Demo 3 — lab apply + rollback</h2>
+<pre is="marp-pre" data-auto-scaling="downscale-only"><code class="language-bash">bash scripts/lab_demo.sh          <span class="hljs-comment"># no root, isolated config</span>
+LAB_AGENT=1 bash scripts/lab_demo.sh   <span class="hljs-comment"># also one Groq turn</span>
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dry run</td>
+<td>diff, no write</td>
+</tr>
+<tr>
+<td>Apply</td>
+<td><code>APPLIED 20m</code>, <code>nginx -t</code> passed, backup id</td>
+</tr>
+<tr>
+<td>Verify</td>
+<td><code>Value: 20m</code></td>
+</tr>
+<tr>
+<td>Backups</td>
+<td><code>id: 2026...</code>, <code>old=(unset)</code>, <code>new=20m</code></td>
+</tr>
+<tr>
+<td>Rollback</td>
+<td><code>ROLLED BACK</code>, safety backup</td>
+</tr>
+<tr>
+<td>Verify</td>
+<td><code>Value: unset</code></td>
+</tr>
+</tbody>
+</table>
+<p><span class="small">Full transcript: <code>docs/evidence/lab-demo.txt</code>.</span></p>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="25" data-paginate="true" data-theme="default" data-style=":root {
+  --ink: #0f172a;
+  --muted: #475569;
+  --accent: #0369a1;
+  --accent2: #b45309;
+  --good: #15803d;
+  --bad: #b91c1c;
+}
+section {
+  font-family: &quot;DejaVu Sans&quot;, &quot;Noto Sans&quot;, sans-serif;
+  color: var(--ink);
+  background: #ffffff;
+  padding: 44px 56px;
+}
+section.lead {
+  background: linear-gradient(135deg, #0f172a 0%, #0c4a6e 100%);
+  color: #f8fafc;
+}
+section.lead h1 { color: #ffffff; font-size: 46px; line-height: 1.12; }
+section.lead h2 { color: #bae6fd; font-weight: 500; }
+section.lead p, section.lead a { color: #e2e8f0; }
+h1 { font-size: 36px; margin: 0 0 14px 0; }
+h2 { font-size: 28px; margin: 0 0 18px 0; color: var(--accent); }
+h3 { font-size: 21px; margin: 0 0 8px 0; }
+p, li { font-size: 18px; line-height: 1.42; }
+li { margin: 4px 0; }
+code { font-size: 15px; }
+table { font-size: 14px; border-collapse: collapse; }
+th { background: #e0f2fe; text-align: left; }
+th, td { padding: 5px 8px; border-bottom: 1px solid #cbd5e1; }
+blockquote { border-left: 5px solid var(--accent); color: var(--muted); padding-left: 14px; }
+.small { font-size: 14px; color: var(--muted); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.three { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; }
+.card { border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px 16px; background: #f8fafc; }
+.card.good { border-color: #86efac; background: #f0fdf4; }
+.card.warn { border-color: #fcd34d; background: #fffbeb; }
+.card.bad { border-color: #fca5a5; background: #fef2f2; }
+.pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 13px; background: #e0f2fe; color: #075985; }
+.pill.write { background: #fef3c7; color: #92400e; }
+footer { color: #64748b; font-size: 12px; }
+" lang="en-US" data-marpit-pagination="25" style="--paginate:true;--theme:default;--style::root {
+  --ink: #0f172a;
+  --muted: #475569;
+  --accent: #0369a1;
+  --accent2: #b45309;
+  --good: #15803d;
+  --bad: #b91c1c;
+}
+section {
+  font-family: &quot;DejaVu Sans&quot;, &quot;Noto Sans&quot;, sans-serif;
+  color: var(--ink);
+  background: #ffffff;
+  padding: 44px 56px;
+}
+section.lead {
+  background: linear-gradient(135deg, #0f172a 0%, #0c4a6e 100%);
+  color: #f8fafc;
+}
+section.lead h1 { color: #ffffff; font-size: 46px; line-height: 1.12; }
+section.lead h2 { color: #bae6fd; font-weight: 500; }
+section.lead p, section.lead a { color: #e2e8f0; }
+h1 { font-size: 36px; margin: 0 0 14px 0; }
+h2 { font-size: 28px; margin: 0 0 18px 0; color: var(--accent); }
+h3 { font-size: 21px; margin: 0 0 8px 0; }
+p, li { font-size: 18px; line-height: 1.42; }
+li { margin: 4px 0; }
+code { font-size: 15px; }
+table { font-size: 14px; border-collapse: collapse; }
+th { background: #e0f2fe; text-align: left; }
+th, td { padding: 5px 8px; border-bottom: 1px solid #cbd5e1; }
+blockquote { border-left: 5px solid var(--accent); color: var(--muted); padding-left: 14px; }
+.small { font-size: 14px; color: var(--muted); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.three { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; }
+.card { border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px 16px; background: #f8fafc; }
+.card.good { border-color: #86efac; background: #f0fdf4; }
+.card.warn { border-color: #fcd34d; background: #fffbeb; }
+.card.bad { border-color: #fca5a5; background: #fef2f2; }
+.pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 13px; background: #e0f2fe; color: #075985; }
+.pill.write { background: #fef3c7; color: #92400e; }
+footer { color: #64748b; font-size: 12px; }
+;" data-marpit-pagination-total="35" data-size="16:9">
+<h2 id="testing">Testing</h2>
+<div class="two">
+<div>
+<h3 id="80-automated-tests">80 automated tests</h3>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th style="text-align:right">Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Security, policy, params</td>
+<td style="text-align:right">10</td>
+</tr>
+<tr>
+<td>Agent approval policy</td>
+<td style="text-align:right">4</td>
+</tr>
+<tr>
+<td>nginx + service helpers</td>
+<td style="text-align:right">13</td>
+</tr>
+<tr>
+<td>MCP stdio integration</td>
+<td style="text-align:right">2</td>
+</tr>
+<tr>
+<td>Config adapters</td>
+<td style="text-align:right">10</td>
+</tr>
+<tr>
+<td>Desktop UI backend</td>
+<td style="text-align:right">18</td>
+</tr>
+<tr>
+<td>Desktop UI features</td>
+<td style="text-align:right">23</td>
+</tr>
+</tbody>
+</table>
+<p><code>Ran 80 tests in 6.345s — OK</code></p>
+</div>
+<div class="card good">
+<h3 id="what-is-covered">What is covered</h3>
+<ul>
+<li>injection, traversal and secret redaction</li>
+<li>dry-run isolation, failed <code>nginx -t</code> restore, rollback</li>
+<li>adapter validation, apply/backup/rollback, absent-file delete</li>
+<li>UI token gate, Origin rejection, CSP/headers</li>
+<li>approval preview / once / session / deny / expiry / timeout</li>
+<li>SQLite persistence, paging, export, session CRUD/trash</li>
+<li>stop/retry/regenerate, settings, keyring precedence, write gate</li>
+<li>SSE replay and host parsers</li>
+</ul>
+</div>
+</div>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="26" data-paginate="true" data-theme="default" data-style=":root {
+  --ink: #0f172a;
+  --muted: #475569;
+  --accent: #0369a1;
+  --accent2: #b45309;
+  --good: #15803d;
+  --bad: #b91c1c;
+}
+section {
+  font-family: &quot;DejaVu Sans&quot;, &quot;Noto Sans&quot;, sans-serif;
+  color: var(--ink);
+  background: #ffffff;
+  padding: 44px 56px;
+}
+section.lead {
+  background: linear-gradient(135deg, #0f172a 0%, #0c4a6e 100%);
+  color: #f8fafc;
+}
+section.lead h1 { color: #ffffff; font-size: 46px; line-height: 1.12; }
+section.lead h2 { color: #bae6fd; font-weight: 500; }
+section.lead p, section.lead a { color: #e2e8f0; }
+h1 { font-size: 36px; margin: 0 0 14px 0; }
+h2 { font-size: 28px; margin: 0 0 18px 0; color: var(--accent); }
+h3 { font-size: 21px; margin: 0 0 8px 0; }
+p, li { font-size: 18px; line-height: 1.42; }
+li { margin: 4px 0; }
+code { font-size: 15px; }
+table { font-size: 14px; border-collapse: collapse; }
+th { background: #e0f2fe; text-align: left; }
+th, td { padding: 5px 8px; border-bottom: 1px solid #cbd5e1; }
+blockquote { border-left: 5px solid var(--accent); color: var(--muted); padding-left: 14px; }
+.small { font-size: 14px; color: var(--muted); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.three { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; }
+.card { border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px 16px; background: #f8fafc; }
+.card.good { border-color: #86efac; background: #f0fdf4; }
+.card.warn { border-color: #fcd34d; background: #fffbeb; }
+.card.bad { border-color: #fca5a5; background: #fef2f2; }
+.pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 13px; background: #e0f2fe; color: #075985; }
+.pill.write { background: #fef3c7; color: #92400e; }
+footer { color: #64748b; font-size: 12px; }
+" lang="en-US" data-marpit-pagination="26" style="--paginate:true;--theme:default;--style::root {
+  --ink: #0f172a;
+  --muted: #475569;
+  --accent: #0369a1;
+  --accent2: #b45309;
+  --good: #15803d;
+  --bad: #b91c1c;
+}
+section {
+  font-family: &quot;DejaVu Sans&quot;, &quot;Noto Sans&quot;, sans-serif;
+  color: var(--ink);
+  background: #ffffff;
+  padding: 44px 56px;
+}
+section.lead {
+  background: linear-gradient(135deg, #0f172a 0%, #0c4a6e 100%);
+  color: #f8fafc;
+}
+section.lead h1 { color: #ffffff; font-size: 46px; line-height: 1.12; }
+section.lead h2 { color: #bae6fd; font-weight: 500; }
+section.lead p, section.lead a { color: #e2e8f0; }
+h1 { font-size: 36px; margin: 0 0 14px 0; }
+h2 { font-size: 28px; margin: 0 0 18px 0; color: var(--accent); }
+h3 { font-size: 21px; margin: 0 0 8px 0; }
+p, li { font-size: 18px; line-height: 1.42; }
+li { margin: 4px 0; }
+code { font-size: 15px; }
+table { font-size: 14px; border-collapse: collapse; }
+th { background: #e0f2fe; text-align: left; }
+th, td { padding: 5px 8px; border-bottom: 1px solid #cbd5e1; }
+blockquote { border-left: 5px solid var(--accent); color: var(--muted); padding-left: 14px; }
+.small { font-size: 14px; color: var(--muted); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.three { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; }
+.card { border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px 16px; background: #f8fafc; }
+.card.good { border-color: #86efac; background: #f0fdf4; }
+.card.warn { border-color: #fcd34d; background: #fffbeb; }
+.card.bad { border-color: #fca5a5; background: #fef2f2; }
+.pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 13px; background: #e0f2fe; color: #075985; }
+.pill.write { background: #fef3c7; color: #92400e; }
+footer { color: #64748b; font-size: 12px; }
+;" data-marpit-pagination-total="35" data-size="16:9">
+<h2 id="performance">Performance</h2>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th style="text-align:right">Median</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>system_overview</code></td>
+<td style="text-align:right">14.8 ms</td>
+</tr>
+<tr>
+<td><code>disk_usage</code></td>
+<td style="text-align:right">12.8 ms</td>
+</tr>
+<tr>
+<td><code>service_status</code></td>
+<td style="text-align:right">20.7 ms</td>
+</tr>
+<tr>
+<td><code>nginx_list_parameters</code></td>
+<td style="text-align:right">62.7 ms</td>
+</tr>
+<tr>
+<td><code>read_config</code></td>
+<td style="text-align:right">8.7 ms</td>
+</tr>
+<tr>
+<td><code>http_probe</code> localhost</td>
+<td style="text-align:right">18.6 ms</td>
+</tr>
+<tr>
+<td>Full LLM turn</td>
+<td style="text-align:right">~2.6 s</td>
+</tr>
+</tbody>
+</table>
+<div class="card">
+<p><strong>The LLM dominates.</strong> Linux tools are fast; the network/model round-trip and the 1 s<br />
+write throttle are the visible costs. NFR target: tool calls under 500 ms.</p>
+</div>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="27" data-paginate="true" data-theme="default" data-style=":root {
+  --ink: #0f172a;
+  --muted: #475569;
+  --accent: #0369a1;
+  --accent2: #b45309;
+  --good: #15803d;
+  --bad: #b91c1c;
+}
+section {
+  font-family: &quot;DejaVu Sans&quot;, &quot;Noto Sans&quot;, sans-serif;
+  color: var(--ink);
+  background: #ffffff;
+  padding: 44px 56px;
+}
+section.lead {
+  background: linear-gradient(135deg, #0f172a 0%, #0c4a6e 100%);
+  color: #f8fafc;
+}
+section.lead h1 { color: #ffffff; font-size: 46px; line-height: 1.12; }
+section.lead h2 { color: #bae6fd; font-weight: 500; }
+section.lead p, section.lead a { color: #e2e8f0; }
+h1 { font-size: 36px; margin: 0 0 14px 0; }
+h2 { font-size: 28px; margin: 0 0 18px 0; color: var(--accent); }
+h3 { font-size: 21px; margin: 0 0 8px 0; }
+p, li { font-size: 18px; line-height: 1.42; }
+li { margin: 4px 0; }
+code { font-size: 15px; }
+table { font-size: 14px; border-collapse: collapse; }
+th { background: #e0f2fe; text-align: left; }
+th, td { padding: 5px 8px; border-bottom: 1px solid #cbd5e1; }
+blockquote { border-left: 5px solid var(--accent); color: var(--muted); padding-left: 14px; }
+.small { font-size: 14px; color: var(--muted); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.three { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; }
+.card { border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px 16px; background: #f8fafc; }
+.card.good { border-color: #86efac; background: #f0fdf4; }
+.card.warn { border-color: #fcd34d; background: #fffbeb; }
+.card.bad { border-color: #fca5a5; background: #fef2f2; }
+.pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 13px; background: #e0f2fe; color: #075985; }
+.pill.write { background: #fef3c7; color: #92400e; }
+footer { color: #64748b; font-size: 12px; }
+" lang="en-US" data-marpit-pagination="27" style="--paginate:true;--theme:default;--style::root {
+  --ink: #0f172a;
+  --muted: #475569;
+  --accent: #0369a1;
+  --accent2: #b45309;
+  --good: #15803d;
+  --bad: #b91c1c;
+}
+section {
+  font-family: &quot;DejaVu Sans&quot;, &quot;Noto Sans&quot;, sans-serif;
+  color: var(--ink);
+  background: #ffffff;
+  padding: 44px 56px;
+}
+section.lead {
+  background: linear-gradient(135deg, #0f172a 0%, #0c4a6e 100%);
+  color: #f8fafc;
+}
+section.lead h1 { color: #ffffff; font-size: 46px; line-height: 1.12; }
+section.lead h2 { color: #bae6fd; font-weight: 500; }
+section.lead p, section.lead a { color: #e2e8f0; }
+h1 { font-size: 36px; margin: 0 0 14px 0; }
+h2 { font-size: 28px; margin: 0 0 18px 0; color: var(--accent); }
+h3 { font-size: 21px; margin: 0 0 8px 0; }
+p, li { font-size: 18px; line-height: 1.42; }
+li { margin: 4px 0; }
+code { font-size: 15px; }
+table { font-size: 14px; border-collapse: collapse; }
+th { background: #e0f2fe; text-align: left; }
+th, td { padding: 5px 8px; border-bottom: 1px solid #cbd5e1; }
+blockquote { border-left: 5px solid var(--accent); color: var(--muted); padding-left: 14px; }
+.small { font-size: 14px; color: var(--muted); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.three { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; }
+.card { border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px 16px; background: #f8fafc; }
+.card.good { border-color: #86efac; background: #f0fdf4; }
+.card.warn { border-color: #fcd34d; background: #fffbeb; }
+.card.bad { border-color: #fca5a5; background: #fef2f2; }
+.pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 13px; background: #e0f2fe; color: #075985; }
+.pill.write { background: #fef3c7; color: #92400e; }
+footer { color: #64748b; font-size: 12px; }
+;" data-marpit-pagination-total="35" data-size="16:9">
+<h2 id="security-analysis">Security analysis</h2>
+<div class="three">
+<div class="card good">
+<h3 id="defended">Defended</h3>
+<ul>
+<li>injection and path traversal</li>
+<li>secret redaction</li>
+<li>token/Origin/header enforcement</li>
+<li>parameter injection</li>
+<li>unapproved changes</li>
+<li>invalid managed configs (rollback)</li>
+<li>unguarded write-gate changes</li>
+<li>untracked actions</li>
+</ul>
+</div>
+<div class="card warn">
+<h3 id="residual-risk">Residual risk</h3>
+<ul>
+<li>prompt injection in logs/config</li>
+<li>approval fatigue</li>
+<li>HTTP has no built-in auth</li>
+<li>redaction is heuristic</li>
+<li>keyring may be unavailable</li>
+<li>audit is local</li>
+<li>syntax ≠ intent</li>
+</ul>
+</div>
+<div class="card bad">
+<h3 id="not-claimed">Not claimed</h3>
+<ul>
+<li>production multi-tenant safety</li>
+<li>protection from a compromised root</li>
+<li>protection from a malicious LLM provider</li>
+<li>correctness of the chosen value</li>
+</ul>
+</div>
+</div>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="28" data-paginate="true" data-theme="default" data-style=":root {
+  --ink: #0f172a;
+  --muted: #475569;
+  --accent: #0369a1;
+  --accent2: #b45309;
+  --good: #15803d;
+  --bad: #b91c1c;
+}
+section {
+  font-family: &quot;DejaVu Sans&quot;, &quot;Noto Sans&quot;, sans-serif;
+  color: var(--ink);
+  background: #ffffff;
+  padding: 44px 56px;
+}
+section.lead {
+  background: linear-gradient(135deg, #0f172a 0%, #0c4a6e 100%);
+  color: #f8fafc;
+}
+section.lead h1 { color: #ffffff; font-size: 46px; line-height: 1.12; }
+section.lead h2 { color: #bae6fd; font-weight: 500; }
+section.lead p, section.lead a { color: #e2e8f0; }
+h1 { font-size: 36px; margin: 0 0 14px 0; }
+h2 { font-size: 28px; margin: 0 0 18px 0; color: var(--accent); }
+h3 { font-size: 21px; margin: 0 0 8px 0; }
+p, li { font-size: 18px; line-height: 1.42; }
+li { margin: 4px 0; }
+code { font-size: 15px; }
+table { font-size: 14px; border-collapse: collapse; }
+th { background: #e0f2fe; text-align: left; }
+th, td { padding: 5px 8px; border-bottom: 1px solid #cbd5e1; }
+blockquote { border-left: 5px solid var(--accent); color: var(--muted); padding-left: 14px; }
+.small { font-size: 14px; color: var(--muted); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.three { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; }
+.card { border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px 16px; background: #f8fafc; }
+.card.good { border-color: #86efac; background: #f0fdf4; }
+.card.warn { border-color: #fcd34d; background: #fffbeb; }
+.card.bad { border-color: #fca5a5; background: #fef2f2; }
+.pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 13px; background: #e0f2fe; color: #075985; }
+.pill.write { background: #fef3c7; color: #92400e; }
+footer { color: #64748b; font-size: 12px; }
+" lang="en-US" data-marpit-pagination="28" style="--paginate:true;--theme:default;--style::root {
+  --ink: #0f172a;
+  --muted: #475569;
+  --accent: #0369a1;
+  --accent2: #b45309;
+  --good: #15803d;
+  --bad: #b91c1c;
+}
+section {
+  font-family: &quot;DejaVu Sans&quot;, &quot;Noto Sans&quot;, sans-serif;
+  color: var(--ink);
+  background: #ffffff;
+  padding: 44px 56px;
+}
+section.lead {
+  background: linear-gradient(135deg, #0f172a 0%, #0c4a6e 100%);
+  color: #f8fafc;
+}
+section.lead h1 { color: #ffffff; font-size: 46px; line-height: 1.12; }
+section.lead h2 { color: #bae6fd; font-weight: 500; }
+section.lead p, section.lead a { color: #e2e8f0; }
+h1 { font-size: 36px; margin: 0 0 14px 0; }
+h2 { font-size: 28px; margin: 0 0 18px 0; color: var(--accent); }
+h3 { font-size: 21px; margin: 0 0 8px 0; }
+p, li { font-size: 18px; line-height: 1.42; }
+li { margin: 4px 0; }
+code { font-size: 15px; }
+table { font-size: 14px; border-collapse: collapse; }
+th { background: #e0f2fe; text-align: left; }
+th, td { padding: 5px 8px; border-bottom: 1px solid #cbd5e1; }
+blockquote { border-left: 5px solid var(--accent); color: var(--muted); padding-left: 14px; }
+.small { font-size: 14px; color: var(--muted); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.three { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; }
+.card { border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px 16px; background: #f8fafc; }
+.card.good { border-color: #86efac; background: #f0fdf4; }
+.card.warn { border-color: #fcd34d; background: #fffbeb; }
+.card.bad { border-color: #fca5a5; background: #fef2f2; }
+.pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 13px; background: #e0f2fe; color: #075985; }
+.pill.write { background: #fef3c7; color: #92400e; }
+footer { color: #64748b; font-size: 12px; }
+;" data-marpit-pagination-total="35" data-size="16:9">
+<h2 id="limitations">Limitations</h2>
+<div class="two">
+<div>
+<h3 id="technical">Technical</h3>
+<ul>
+<li>nginx parameter editing is specialised; six adapters cover other config files.</li>
+<li>External adapter tests depend on installed tools.</li>
+<li>Validation checks syntax, not business intent.</li>
+<li>No built-in HTTP authentication.</li>
+<li>UI token is per-launch, not a multi-user login.</li>
+<li>Audit is local and append-only, not tamper-proof.</li>
+<li>OS keyring may be unavailable on headless hosts.</li>
+<li>One file transaction at a time.</li>
+</ul>
+</div>
+<div>
+<h3 id="operational">Operational</h3>
+<ul>
+<li>Human approval is required for every apply.</li>
+<li>Model behaviour varies between runs.</li>
+<li>No benchmark for task success yet.</li>
+<li>A root helper bug would run as root.</li>
+<li>Localization covers main UI flows, not every panel.</li>
+<li>The project is a teaching platform, not a control plane.</li>
+</ul>
+</div>
+</div>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="29" data-paginate="true" data-theme="default" data-style=":root {
+  --ink: #0f172a;
+  --muted: #475569;
+  --accent: #0369a1;
+  --accent2: #b45309;
+  --good: #15803d;
+  --bad: #b91c1c;
+}
+section {
+  font-family: &quot;DejaVu Sans&quot;, &quot;Noto Sans&quot;, sans-serif;
+  color: var(--ink);
+  background: #ffffff;
+  padding: 44px 56px;
+}
+section.lead {
+  background: linear-gradient(135deg, #0f172a 0%, #0c4a6e 100%);
+  color: #f8fafc;
+}
+section.lead h1 { color: #ffffff; font-size: 46px; line-height: 1.12; }
+section.lead h2 { color: #bae6fd; font-weight: 500; }
+section.lead p, section.lead a { color: #e2e8f0; }
+h1 { font-size: 36px; margin: 0 0 14px 0; }
+h2 { font-size: 28px; margin: 0 0 18px 0; color: var(--accent); }
+h3 { font-size: 21px; margin: 0 0 8px 0; }
+p, li { font-size: 18px; line-height: 1.42; }
+li { margin: 4px 0; }
+code { font-size: 15px; }
+table { font-size: 14px; border-collapse: collapse; }
+th { background: #e0f2fe; text-align: left; }
+th, td { padding: 5px 8px; border-bottom: 1px solid #cbd5e1; }
+blockquote { border-left: 5px solid var(--accent); color: var(--muted); padding-left: 14px; }
+.small { font-size: 14px; color: var(--muted); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.three { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; }
+.card { border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px 16px; background: #f8fafc; }
+.card.good { border-color: #86efac; background: #f0fdf4; }
+.card.warn { border-color: #fcd34d; background: #fffbeb; }
+.card.bad { border-color: #fca5a5; background: #fef2f2; }
+.pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 13px; background: #e0f2fe; color: #075985; }
+.pill.write { background: #fef3c7; color: #92400e; }
+footer { color: #64748b; font-size: 12px; }
+" lang="en-US" data-marpit-pagination="29" style="--paginate:true;--theme:default;--style::root {
+  --ink: #0f172a;
+  --muted: #475569;
+  --accent: #0369a1;
+  --accent2: #b45309;
+  --good: #15803d;
+  --bad: #b91c1c;
+}
+section {
+  font-family: &quot;DejaVu Sans&quot;, &quot;Noto Sans&quot;, sans-serif;
+  color: var(--ink);
+  background: #ffffff;
+  padding: 44px 56px;
+}
+section.lead {
+  background: linear-gradient(135deg, #0f172a 0%, #0c4a6e 100%);
+  color: #f8fafc;
+}
+section.lead h1 { color: #ffffff; font-size: 46px; line-height: 1.12; }
+section.lead h2 { color: #bae6fd; font-weight: 500; }
+section.lead p, section.lead a { color: #e2e8f0; }
+h1 { font-size: 36px; margin: 0 0 14px 0; }
+h2 { font-size: 28px; margin: 0 0 18px 0; color: var(--accent); }
+h3 { font-size: 21px; margin: 0 0 8px 0; }
+p, li { font-size: 18px; line-height: 1.42; }
+li { margin: 4px 0; }
+code { font-size: 15px; }
+table { font-size: 14px; border-collapse: collapse; }
+th { background: #e0f2fe; text-align: left; }
+th, td { padding: 5px 8px; border-bottom: 1px solid #cbd5e1; }
+blockquote { border-left: 5px solid var(--accent); color: var(--muted); padding-left: 14px; }
+.small { font-size: 14px; color: var(--muted); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.three { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; }
+.card { border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px 16px; background: #f8fafc; }
+.card.good { border-color: #86efac; background: #f0fdf4; }
+.card.warn { border-color: #fcd34d; background: #fffbeb; }
+.card.bad { border-color: #fca5a5; background: #fef2f2; }
+.pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 13px; background: #e0f2fe; color: #075985; }
+.pill.write { background: #fef3c7; color: #92400e; }
+footer { color: #64748b; font-size: 12px; }
+;" data-marpit-pagination-total="35" data-size="16:9">
+<h2 id="future-work">Future work</h2>
+<ol>
+<li><strong>Auth:</strong> OAuth 2.1 / mTLS for HTTP; per-user RBAC.</li>
+<li><strong>Policy engine:</strong> OPA/Rego, change windows, one-time approval tokens.</li>
+<li><strong>Deeper adapters:</strong> richer semantic checks, cross-service transaction plans.</li>
+<li><strong>Sandboxing:</strong> <code>systemd-run</code> with <code>DynamicUser</code>, <code>ProtectSystem</code>, <code>PrivateTmp</code>.</li>
+<li><strong>Local models:</strong> Ollama/vLLM for data-sensitive hosts.</li>
+<li><strong>Benchmark:</strong> 30–50 Linux tasks with safety outcomes.</li>
+<li><strong>Packaging &amp; i18n:</strong> signed <code>.deb</code>/AppImage, complete EN/VI coverage, accessibility polish.</li>
+<li><strong>Remote audit:</strong> hash chaining + remote syslog.</li>
+</ol>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="30" data-paginate="true" data-theme="default" data-style=":root {
+  --ink: #0f172a;
+  --muted: #475569;
+  --accent: #0369a1;
+  --accent2: #b45309;
+  --good: #15803d;
+  --bad: #b91c1c;
+}
+section {
+  font-family: &quot;DejaVu Sans&quot;, &quot;Noto Sans&quot;, sans-serif;
+  color: var(--ink);
+  background: #ffffff;
+  padding: 44px 56px;
+}
+section.lead {
+  background: linear-gradient(135deg, #0f172a 0%, #0c4a6e 100%);
+  color: #f8fafc;
+}
+section.lead h1 { color: #ffffff; font-size: 46px; line-height: 1.12; }
+section.lead h2 { color: #bae6fd; font-weight: 500; }
+section.lead p, section.lead a { color: #e2e8f0; }
+h1 { font-size: 36px; margin: 0 0 14px 0; }
+h2 { font-size: 28px; margin: 0 0 18px 0; color: var(--accent); }
+h3 { font-size: 21px; margin: 0 0 8px 0; }
+p, li { font-size: 18px; line-height: 1.42; }
+li { margin: 4px 0; }
+code { font-size: 15px; }
+table { font-size: 14px; border-collapse: collapse; }
+th { background: #e0f2fe; text-align: left; }
+th, td { padding: 5px 8px; border-bottom: 1px solid #cbd5e1; }
+blockquote { border-left: 5px solid var(--accent); color: var(--muted); padding-left: 14px; }
+.small { font-size: 14px; color: var(--muted); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.three { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; }
+.card { border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px 16px; background: #f8fafc; }
+.card.good { border-color: #86efac; background: #f0fdf4; }
+.card.warn { border-color: #fcd34d; background: #fffbeb; }
+.card.bad { border-color: #fca5a5; background: #fef2f2; }
+.pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 13px; background: #e0f2fe; color: #075985; }
+.pill.write { background: #fef3c7; color: #92400e; }
+footer { color: #64748b; font-size: 12px; }
+" lang="en-US" data-marpit-pagination="30" style="--paginate:true;--theme:default;--style::root {
+  --ink: #0f172a;
+  --muted: #475569;
+  --accent: #0369a1;
+  --accent2: #b45309;
+  --good: #15803d;
+  --bad: #b91c1c;
+}
+section {
+  font-family: &quot;DejaVu Sans&quot;, &quot;Noto Sans&quot;, sans-serif;
+  color: var(--ink);
+  background: #ffffff;
+  padding: 44px 56px;
+}
+section.lead {
+  background: linear-gradient(135deg, #0f172a 0%, #0c4a6e 100%);
+  color: #f8fafc;
+}
+section.lead h1 { color: #ffffff; font-size: 46px; line-height: 1.12; }
+section.lead h2 { color: #bae6fd; font-weight: 500; }
+section.lead p, section.lead a { color: #e2e8f0; }
+h1 { font-size: 36px; margin: 0 0 14px 0; }
+h2 { font-size: 28px; margin: 0 0 18px 0; color: var(--accent); }
+h3 { font-size: 21px; margin: 0 0 8px 0; }
+p, li { font-size: 18px; line-height: 1.42; }
+li { margin: 4px 0; }
+code { font-size: 15px; }
+table { font-size: 14px; border-collapse: collapse; }
+th { background: #e0f2fe; text-align: left; }
+th, td { padding: 5px 8px; border-bottom: 1px solid #cbd5e1; }
+blockquote { border-left: 5px solid var(--accent); color: var(--muted); padding-left: 14px; }
+.small { font-size: 14px; color: var(--muted); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.three { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; }
+.card { border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px 16px; background: #f8fafc; }
+.card.good { border-color: #86efac; background: #f0fdf4; }
+.card.warn { border-color: #fcd34d; background: #fffbeb; }
+.card.bad { border-color: #fca5a5; background: #fef2f2; }
+.pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 13px; background: #e0f2fe; color: #075985; }
+.pill.write { background: #fef3c7; color: #92400e; }
+footer { color: #64748b; font-size: 12px; }
+;" data-marpit-pagination-total="35" data-size="16:9">
 <h2 id="conclusion">Conclusion</h2>
 <div class="two">
 <div>
 <h3 id="what-we-built">What we built</h3>
 <ul>
-<li>A real MCP server with <strong>23 tools</strong>, <strong>4 resources</strong>, <strong>3 prompts</strong>.</li>
-<li>A Groq agent with a bounded loop and human approval.</li>
+<li>A real MCP server with <strong>31 tools</strong>, <strong>5 resources/templates</strong>, <strong>3 prompts</strong>.</li>
+<li>A Groq/OpenAI-compatible agent with a bounded loop and human approval.</li>
 <li>A safe nginx helper: validate, backup, test, rollback.</li>
+<li>Six config-file adapters with validators, backups, tests and rollback.</li>
 <li>A root-owned install path with a validated sudoers rule.</li>
-<li>29 tests, a lab demo and real-host evidence.</li>
+<li>A Tauri + React desktop UI with SQLite sessions, turn controls, approval diffs, settings/keyring/write gate, audit and host views.</li>
+<li>80 tests, a lab demo, real-host evidence and UI screenshots.</li>
 </ul>
 </div>
 <div class="card good">
@@ -2563,7 +3185,7 @@ footer { color: #64748b; font-size: 12px; }
 </div>
 </div>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="25" data-paginate="true" data-class="lead" data-theme="default" data-style=":root {
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="31" data-paginate="true" data-class="lead" data-theme="default" data-style=":root {
   --ink: #0f172a;
   --muted: #475569;
   --accent: #0369a1;
@@ -2604,7 +3226,7 @@ blockquote { border-left: 5px solid var(--accent); color: var(--muted); padding-
 .pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 13px; background: #e0f2fe; color: #075985; }
 .pill.write { background: #fef3c7; color: #92400e; }
 footer { color: #64748b; font-size: 12px; }
-" lang="en-US" class="lead" data-marpit-pagination="25" style="--paginate:true;--class:lead;--theme:default;--style::root {
+" lang="en-US" class="lead" data-marpit-pagination="31" style="--paginate:true;--class:lead;--theme:default;--style::root {
   --ink: #0f172a;
   --muted: #475569;
   --accent: #0369a1;
@@ -2645,17 +3267,18 @@ blockquote { border-left: 5px solid var(--accent); color: var(--muted); padding-
 .pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 13px; background: #e0f2fe; color: #075985; }
 .pill.write { background: #fef3c7; color: #92400e; }
 footer { color: #64748b; font-size: 12px; }
-;" data-marpit-pagination-total="29" data-size="16:9">
+;" data-marpit-pagination-total="35" data-size="16:9">
 <h1 id="thank-you">Thank you</h1>
 <h2 id="questions">Questions?</h2>
 <p><strong>Repository:</strong> <code>/home/lcsang/linux-agent</code></p>
 <p><strong>Run it:</strong></p>
-<pre is="marp-pre" data-auto-scaling="downscale-only"><code class="language-bash">.venv/bin/python agent.py --list-tools
+<pre is="marp-pre" data-auto-scaling="downscale-only"><code class="language-bash">.venv/bin/python agent.py <span class="hljs-attr">--list-tools</span>
 .venv/bin/python agent.py
 bash scripts/lab_demo.sh
+./ui/src-tauri/target/release/linux-agent
 </code></pre>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="26" data-class="lead" data-theme="default" data-style=":root {
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="32" data-class="lead" data-theme="default" data-style=":root {
   --ink: #0f172a;
   --muted: #475569;
   --accent: #0369a1;
@@ -2741,7 +3364,7 @@ footer { color: #64748b; font-size: 12px; }
 <h1 id="backup-slides">Backup slides</h1>
 <p>Commands, file map and test output</p>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="27" data-paginate="true" data-theme="default" data-style=":root {
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="33" data-paginate="true" data-theme="default" data-style=":root {
   --ink: #0f172a;
   --muted: #475569;
   --accent: #0369a1;
@@ -2782,7 +3405,7 @@ blockquote { border-left: 5px solid var(--accent); color: var(--muted); padding-
 .pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 13px; background: #e0f2fe; color: #075985; }
 .pill.write { background: #fef3c7; color: #92400e; }
 footer { color: #64748b; font-size: 12px; }
-" lang="en-US" data-marpit-pagination="27" style="--paginate:true;--theme:default;--style::root {
+" lang="en-US" data-marpit-pagination="33" style="--paginate:true;--theme:default;--style::root {
   --ink: #0f172a;
   --muted: #475569;
   --accent: #0369a1;
@@ -2823,22 +3446,27 @@ blockquote { border-left: 5px solid var(--accent); color: var(--muted); padding-
 .pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 13px; background: #e0f2fe; color: #075985; }
 .pill.write { background: #fef3c7; color: #92400e; }
 footer { color: #64748b; font-size: 12px; }
-;" data-marpit-pagination-total="29" data-size="16:9">
+;" data-marpit-pagination-total="35" data-size="16:9">
 <h2 id="backup-commands">Backup: commands</h2>
 <pre is="marp-pre" data-auto-scaling="downscale-only"><code class="language-bash"><span class="hljs-comment"># Read-only</span>
-.venv/bin/python agent.py --list-tools
+.venv/bin/python agent.py <span class="hljs-attr">--list-tools</span>
 .venv/bin/python agent.py
 
 <span class="hljs-comment"># One-time privileged install</span>
-<span class="hljs-built_in">sudo</span> scripts/install_privileged.sh --user <span class="hljs-string">&quot;<span class="hljs-variable">$USER</span>&quot;</span> --units <span class="hljs-string">&quot;nginx&quot;</span>
-<span class="hljs-built_in">sudo</span> -n /usr/local/libexec/linux-agent/nginx_param.sh list
+<span class="hljs-built_in">sudo</span> scripts/install_privileged.sh <span class="hljs-attr">--user</span> <span class="hljs-string">&quot;<span class="hljs-variable">$USER</span>&quot;</span> <span class="hljs-attr">--units</span> <span class="hljs-string">&quot;nginx&quot;</span>
+<span class="hljs-built_in">sudo</span> <span class="hljs-attr">-n</span> /usr/local/libexec/linux-agent/nginx_param.sh list
 
 <span class="hljs-comment"># Writes for one session</span>
 LINUX_AGENT_ALLOW_WRITE=1 .venv/bin/python agent.py
 
 <span class="hljs-comment"># HTTP transport</span>
-.venv/bin/python server.py --transport streamable-http --host 127.0.0.1 --port 8000
-.venv/bin/python agent.py --transport streamable-http --url http://127.0.0.1:8000/mcp
+.venv/bin/python server.py <span class="hljs-attr">--transport</span> streamable-http <span class="hljs-attr">--host</span> 127.0.0.1 <span class="hljs-attr">--port</span> 8000
+.venv/bin/python agent.py <span class="hljs-attr">--transport</span> streamable-http <span class="hljs-attr">--url</span> http://127.0.0.1:8000/mcp
+
+<span class="hljs-comment"># Desktop UI</span>
+make ui-tauri
+./ui/src-tauri/target/release/linux-agent
+make ui          <span class="hljs-comment"># browser-only fallback</span>
 
 <span class="hljs-comment"># Verification</span>
 make check
@@ -2846,7 +3474,7 @@ make <span class="hljs-built_in">test</span>
 bash scripts/lab_demo.sh
 </code></pre>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="28" data-paginate="true" data-theme="default" data-style=":root {
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="34" data-paginate="true" data-theme="default" data-style=":root {
   --ink: #0f172a;
   --muted: #475569;
   --accent: #0369a1;
@@ -2887,7 +3515,7 @@ blockquote { border-left: 5px solid var(--accent); color: var(--muted); padding-
 .pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 13px; background: #e0f2fe; color: #075985; }
 .pill.write { background: #fef3c7; color: #92400e; }
 footer { color: #64748b; font-size: 12px; }
-" lang="en-US" data-marpit-pagination="28" style="--paginate:true;--theme:default;--style::root {
+" lang="en-US" data-marpit-pagination="34" style="--paginate:true;--theme:default;--style::root {
   --ink: #0f172a;
   --muted: #475569;
   --accent: #0369a1;
@@ -2928,25 +3556,30 @@ blockquote { border-left: 5px solid var(--accent); color: var(--muted); padding-
 .pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 13px; background: #e0f2fe; color: #075985; }
 .pill.write { background: #fef3c7; color: #92400e; }
 footer { color: #64748b; font-size: 12px; }
-;" data-marpit-pagination-total="29" data-size="16:9">
+;" data-marpit-pagination-total="35" data-size="16:9">
 <h2 id="backup-file-map">Backup: file map</h2>
 <pre is="marp-pre" data-auto-scaling="downscale-only"><code class="language-text">linux_agent/server.py          FastMCP registration, resources, prompts
-linux_agent/tools/             diagnostics, services, nginx
-linux_agent/agent/             Groq client, MCP loop, approval, CLI
+linux_agent/tools/             diagnostics, services, nginx, config_files
+linux_agent/adapters.py        PostgreSQL/Redis/SSH/cron/Compose/systemd validators + backups
+linux_agent/agent/             provider client, MCP loop, approval, CLI
+linux_agent/ui/                Starlette backend, SQLite store, keyring, SSE, approvals
 linux_agent/security.py        validation, redaction, path confinement
 linux_agent/runner.py          no-shell subprocess runner
 linux_agent/runtime.py         write gate, throttle, audit decorator
-config/policy.toml             allow-lists and limits
+config/policy.toml             allow-lists, limits, config_adapter roots
 scripts/nginx_param.sh         safe nginx parameter changes
 scripts/service_ctl.sh         allow-listed systemd actions
 scripts/install_privileged.sh  root-owned install + visudo check
 scripts/lab_demo.sh            isolated apply/rollback demo
-tests/                         29 tests
+ui/                            React + TypeScript + Tailwind frontend (i18n, settings, sessions)
+ui/src-tauri/                  Tauri 2 Rust shell
+tests/                         80 tests
+docs/screenshots/              desktop UI screenshots
 docs/report.md                 final report
 docs/slides.md                 this deck
 </code></pre>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="29" data-paginate="true" data-theme="default" data-style=":root {
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="35" data-paginate="true" data-theme="default" data-style=":root {
   --ink: #0f172a;
   --muted: #475569;
   --accent: #0369a1;
@@ -2987,7 +3620,7 @@ blockquote { border-left: 5px solid var(--accent); color: var(--muted); padding-
 .pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 13px; background: #e0f2fe; color: #075985; }
 .pill.write { background: #fef3c7; color: #92400e; }
 footer { color: #64748b; font-size: 12px; }
-" lang="en-US" data-marpit-pagination="29" style="--paginate:true;--theme:default;--style::root {
+" lang="en-US" data-marpit-pagination="35" style="--paginate:true;--theme:default;--style::root {
   --ink: #0f172a;
   --muted: #475569;
   --accent: #0369a1;
@@ -3028,7 +3661,7 @@ blockquote { border-left: 5px solid var(--accent); color: var(--muted); padding-
 .pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 13px; background: #e0f2fe; color: #075985; }
 .pill.write { background: #fef3c7; color: #92400e; }
 footer { color: #64748b; font-size: 12px; }
-;" data-marpit-pagination-total="29" data-size="16:9">
+;" data-marpit-pagination-total="35" data-size="16:9">
 <h2 id="backup-test-output">Backup: test output</h2>
 <pre is="marp-pre" data-auto-scaling="downscale-only"><code class="language-text">$ .venv/bin/python -m unittest discover -v
 test_auto_approve ... ok
@@ -3050,8 +3683,33 @@ test_allowed_action ... ok
 test_disallowed_unit ... ok
 test_invalid_action_and_unit ... ok
 test_service_suffix_is_normalized ... ok
-...
-Ran 29 tests in 4.394s
+test_api_requires_token ... ok
+test_disallowed_origin_is_rejected ... ok
+test_security_headers_are_present ... ok
+test_approval_request_preview_and_approve_once ... ok
+test_approval_for_session_sets_always ... ok
+test_timeout_defaults_to_deny ... ok
+test_valid_samples_for_every_adapter ... ok
+test_invalid_samples_are_rejected ... ok
+test_path_confinement_and_naming ... ok
+test_dry_run_does_not_write_or_backup ... ok
+test_apply_backup_and_rollback_cycle ... ok
+test_rollback_to_absent_file_deletes_it ... ok
+test_failed_post_write_test_restores_previous_content ... ok
+test_config_tools_through_stdio_server ... ok
+test_session_events_restore_after_new_backend ... ok
+test_older_event_pagination_after_memory_trim ... ok
+test_export_markdown_and_json ... ok
+test_session_search_rename_pin_delete_and_restore ... ok
+test_stop_generating_cancels_turn ... ok
+test_retry_last_removes_previous_turn_and_reruns ... ok
+test_regenerate_last_replaces_answer_and_restores_context ... ok
+test_settings_validation_and_persistence ... ok
+test_missing_os_keyring_reports_503_and_uses_env ... ok
+test_write_gate_confirmation_and_persistence ... ok
+
+----------------------------------------------------------------------
+Ran 80 tests in 6.345s
 
 OK
 </code></pre>

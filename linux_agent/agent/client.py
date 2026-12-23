@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import inspect
 import json
 import os
 import time
@@ -20,6 +21,8 @@ WRITE_TOOL_NAMES = {
     "service_action",
     "nginx_set_parameter",
     "nginx_rollback",
+    "config_file_apply",
+    "config_file_rollback",
 }
 
 
@@ -60,18 +63,28 @@ class ToolApproval:
 
 ApprovalCallback = Callable[[Tool, dict[str, Any]], Awaitable[ToolApproval]]
 PrintCallback = Callable[[str], None]
+EventObserver = Callable[[str, dict[str, Any]], Awaitable[None] | None]
 
 
 class GroqLLM:
-    def __init__(self, model: str, temperature: float, api_key: str | None = None) -> None:
+    def __init__(
+        self,
+        model: str,
+        temperature: float,
+        api_key: str | None = None,
+        *,
+        base_url: str | None = None,
+    ) -> None:
         key = api_key or os.environ.get("GROQ_API_KEY")
         if not key:
             raise LLMError(
-                "GROQ_API_KEY is not set. Add it to .env or export it in the environment."
+                "GROQ_API_KEY is not set. Store it in the OS keyring from Settings "
+                "or export it in the environment."
             )
-        self.client = Groq(api_key=key)
+        self.client = Groq(api_key=key, base_url=base_url) if base_url else Groq(api_key=key)
         self.model = model
         self.temperature = temperature
+        self.base_url = base_url
 
     def _complete_sync(self, messages: list[dict[str, Any]], tools: list[dict[str, Any]]) -> Turn:
         response = self.client.chat.completions.create(
@@ -118,6 +131,7 @@ class MCPAgent:
         approval: ApprovalCallback | None = None,
         printer: PrintCallback = print,
         session_log: AuditLog | None = None,
+        observer: EventObserver | None = None,
     ) -> None:
         self.session = session
         self.llm = llm
@@ -125,11 +139,26 @@ class MCPAgent:
         self.approval = approval
         self.printer = printer
         self.session_log = session_log
+        self.observer = observer
         self.tools: list[Tool] = []
         self.tool_map: dict[str, Tool] = {}
         self.messages: list[dict[str, Any]] = []
         self.always_approved: set[str] = set()
         self.last_turns: list[dict[str, Any]] = []
+        self.current_tool_call_id: str | None = None
+
+    async def _emit(self, event: str, **payload: Any) -> None:
+        """Notify an optional UI observer without ever breaking the agent loop."""
+        if self.observer is None:
+            return
+        try:
+            result = self.observer(event, payload)
+            if inspect.isawaitable(result):
+                await result
+        except Exception:
+            # Observers are presentation hooks; a broken observer must not abort
+            # an already-approved tool call.
+            pass
 
     async def load_tools(self) -> list[Tool]:
         result = await self.session.list_tools()
@@ -228,6 +257,82 @@ class MCPAgent:
                 )
             return text, True
 
+    # ----------------------------------------------------------------- history
+    def load_history(self, events: list[dict[str, Any]]) -> None:
+        """Rebuild LLM message context from persisted UI events.
+
+        The desktop UI stores user/assistant/tool events, not raw provider
+        messages. This converts a chronological event slice back into the
+        OpenAI-style message list expected by the LLM loop so restored or
+        retried conversations keep context.
+        """
+        self.reset()
+        pending_content = ""
+        pending_calls: list[dict[str, Any]] = []
+
+        def flush() -> None:
+            nonlocal pending_content, pending_calls
+            if not pending_content and not pending_calls:
+                return
+            message: dict[str, Any] = {"role": "assistant", "content": pending_content}
+            if pending_calls:
+                message["tool_calls"] = [
+                    {
+                        "id": call["id"],
+                        "type": "function",
+                        "function": {
+                            "name": call["name"],
+                            "arguments": json.dumps(call["args"], ensure_ascii=False),
+                        },
+                    }
+                    for call in pending_calls
+                ]
+            self.messages.append(message)
+            for call in pending_calls:
+                output = call.get("output")
+                if output is None:
+                    output = (
+                        f"DENIED: {call['name']} was not approved."
+                        if call.get("denied")
+                        else "(no tool result recorded)"
+                    )
+                self.messages.append(
+                    {"role": "tool", "tool_call_id": call["id"], "content": str(output)}
+                )
+            pending_content = ""
+            pending_calls = []
+
+        for event in sorted(events, key=lambda item: int(item.get("seq", 0))):
+            kind = event.get("type")
+            if kind == "user_message":
+                flush()
+                self.messages.append({"role": "user", "content": str(event.get("content", ""))})
+            elif kind == "assistant_message":
+                if pending_calls:
+                    flush()
+                pending_content = str(event.get("content", ""))
+            elif kind == "tool_started":
+                args = event.get("args")
+                pending_calls.append(
+                    {
+                        "id": str(event.get("id") or f"call-{event.get('seq', 0)}"),
+                        "name": str(event.get("tool", "unknown_tool")),
+                        "args": args if isinstance(args, dict) else {},
+                        "output": None,
+                        "denied": False,
+                    }
+                )
+            elif kind == "tool_result":
+                call_id = str(event.get("id") or "")
+                for call in reversed(pending_calls):
+                    if call["id"] == call_id:
+                        call["output"] = str(event.get("output", ""))
+                        call["denied"] = bool(event.get("denied"))
+                        break
+            elif kind in {"error", "turn_cancelled", "turn_finished"}:
+                flush()
+        flush()
+
     # ------------------------------------------------------------------- loop
     async def run_turn(self, user_text: str) -> str:
         if not user_text.strip():
@@ -245,6 +350,12 @@ class MCPAgent:
                 self.printer(f"\nagent> {turn.content.strip()}")
                 if self.session_log:
                     self.session_log.record("assistant_message", content=turn.content)
+                await self._emit(
+                    "assistant_message",
+                    content=turn.content.strip(),
+                    step=step,
+                    final=not bool(turn.tool_calls),
+                )
 
             assistant_message: dict[str, Any] = {
                 "role": "assistant",
@@ -268,13 +379,27 @@ class MCPAgent:
                 return turn.content.strip()
 
             for call in turn.tool_calls:
+                self.current_tool_call_id = call.id
                 tool = self.tool_map.get(call.name)
+                call_started = time.monotonic()
+                denied = False
+                approval_reason = ""
+                arguments: dict[str, Any] | None = None
                 if tool is None:
                     output = (
                         f"Unknown tool {call.name!r}. Available tools: "
                         f"{', '.join(sorted(self.tool_map))}."
                     )
                     is_error = True
+                    await self._emit(
+                        "tool_started",
+                        id=call.id,
+                        tool=call.name,
+                        args={},
+                        step=step,
+                        mutating=True,
+                        requires_approval=False,
+                    )
                 else:
                     try:
                         arguments = json.loads(call.arguments or "{}")
@@ -283,10 +408,29 @@ class MCPAgent:
                     except (json.JSONDecodeError, ValueError) as exc:
                         output = f"Invalid JSON arguments for {call.name}: {exc}"
                         is_error = True
+                        await self._emit(
+                            "tool_started",
+                            id=call.id,
+                            tool=call.name,
+                            args={},
+                            step=step,
+                            mutating=self.is_mutating(tool),
+                            requires_approval=False,
+                        )
                     else:
                         approved = True
                         approval_reason = ""
-                        if self.needs_approval(tool, arguments):
+                        requires_approval = self.needs_approval(tool, arguments)
+                        await self._emit(
+                            "tool_started",
+                            id=call.id,
+                            tool=tool.name,
+                            args=arguments,
+                            step=step,
+                            mutating=self.is_mutating(tool),
+                            requires_approval=requires_approval,
+                        )
+                        if requires_approval:
                             if self.approval is None:
                                 approved = False
                                 approval_reason = "no approval callback is configured"
@@ -305,6 +449,7 @@ class MCPAgent:
                                     reason=approval_reason,
                                 )
                         if not approved:
+                            denied = True
                             output = (
                                 f"DENIED: the user did not approve {call.name}. "
                                 "Do not retry unless the user asks."
@@ -326,6 +471,18 @@ class MCPAgent:
                         "tool_call_id": call.id,
                         "content": output,
                     }
+                )
+                await self._emit(
+                    "tool_result",
+                    id=call.id,
+                    tool=call.name,
+                    args=arguments or {},
+                    ok=not is_error,
+                    is_error=is_error,
+                    denied=denied,
+                    reason=approval_reason,
+                    output=output,
+                    duration_ms=int((time.monotonic() - call_started) * 1000),
                 )
                 self.last_turns.append(
                     {
