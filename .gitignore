@@ -4,6 +4,7 @@ __pycache__/
 .env
 *.log
 logs/
+data/
 .lab/
 .pytest_cache/
 .ruff_cache/
@@ -11,3 +12,7 @@ docs/*.pdf
 docs/*.docx
 docs/*.pptx
 ~$*
+ui/node_modules/
+ui/dist/
+ui/src-tauri/target/
+ui/src-tauri/gen/

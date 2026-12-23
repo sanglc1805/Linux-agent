@@ -1,9 +1,43 @@
+.venv/bin/python -m unittest discover -v
 test_auto_approve (tests.test_agent_policy.ApprovalPolicyTests.test_auto_approve) ... ok
 test_read_only_tool_never_needs_approval (tests.test_agent_policy.ApprovalPolicyTests.test_read_only_tool_never_needs_approval) ... ok
 test_unknown_mutating_tool_requires_approval (tests.test_agent_policy.ApprovalPolicyTests.test_unknown_mutating_tool_requires_approval) ... ok
 test_write_tool_dry_run_needs_no_approval (tests.test_agent_policy.ApprovalPolicyTests.test_write_tool_dry_run_needs_no_approval) ... ok
+test_apply_backup_and_rollback_cycle (tests.test_config_adapters.AdapterApplyRollbackTests.test_apply_backup_and_rollback_cycle) ... ok
+test_dry_run_does_not_write_or_backup (tests.test_config_adapters.AdapterApplyRollbackTests.test_dry_run_does_not_write_or_backup) ... ok
+test_failed_post_write_test_restores_previous_content (tests.test_config_adapters.AdapterApplyRollbackTests.test_failed_post_write_test_restores_previous_content) ... ok
+test_rollback_requires_matching_path_and_valid_id (tests.test_config_adapters.AdapterApplyRollbackTests.test_rollback_requires_matching_path_and_valid_id) ... ok
+test_rollback_to_absent_file_deletes_it (tests.test_config_adapters.AdapterApplyRollbackTests.test_rollback_to_absent_file_deletes_it) ... ok
+test_validation_failure_prevents_apply (tests.test_config_adapters.AdapterApplyRollbackTests.test_validation_failure_prevents_apply) ... ok
+test_config_tools_through_stdio_server (tests.test_config_adapters.AdapterMCPTests.test_config_tools_through_stdio_server) ... [linux-agent] policy=/home/lcsang/linux-agent/config/policy.toml write=ON units=nginx transport=stdio
+[12/23/26 11:10:46] INFO     Processing request of type            server.py:733
+                             ListToolsRequest                                   
+                    INFO     Processing request of type            server.py:733
+                             ListResourcesRequest                               
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+ok
+test_invalid_samples_are_rejected (tests.test_config_adapters.AdapterValidationTests.test_invalid_samples_are_rejected) ... ok
+test_path_confinement_and_naming (tests.test_config_adapters.AdapterValidationTests.test_path_confinement_and_naming) ... ok
+test_valid_samples_for_every_adapter (tests.test_config_adapters.AdapterValidationTests.test_valid_samples_for_every_adapter) ... ok
 test_tools_resources_and_prompts (tests.test_mcp_server.MCPServerIntegrationTests.test_tools_resources_and_prompts) ... [linux-agent] policy=/home/lcsang/linux-agent/config/policy.toml write=OFF units=nginx transport=stdio
-[11/14/26 22:26:31] INFO     Processing request of type            server.py:733
+[12/23/26 11:10:47] INFO     Processing request of type            server.py:733
                              ListToolsRequest                                   
                     INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
@@ -34,7 +68,7 @@ test_tools_resources_and_prompts (tests.test_mcp_server.MCPServerIntegrationTest
 ok
 test_write_path_with_unprivileged_fake_helper (tests.test_mcp_server.MCPServerIntegrationTests.test_write_path_with_unprivileged_fake_helper)
 Exercise apply -> verify -> rollback without touching the real host. ... [linux-agent] policy=/home/lcsang/linux-agent/config/policy.toml write=ON units=nginx transport=stdio
-[11/14/26 22:26:32] INFO     Processing request of type            server.py:733
+[12/23/26 11:10:48] INFO     Processing request of type            server.py:733
                              CallToolRequest                                    
                     INFO     Processing request of type            server.py:733
                              ListToolsRequest                                   
@@ -66,8 +100,49 @@ test_truncate_is_byte_bounded (tests.test_security.RedactionTests.test_truncate_
 test_accepts_common_units (tests.test_security.UnitValidationTests.test_accepts_common_units) ... ok
 test_action_validation (tests.test_security.UnitValidationTests.test_action_validation) ... ok
 test_rejects_injection (tests.test_security.UnitValidationTests.test_rejects_injection) ... ok
+test_approval_for_session_sets_always (tests.test_ui_backend.ApprovalFlowTests.test_approval_for_session_sets_always) ... ok
+test_approval_request_preview_and_approve_once (tests.test_ui_backend.ApprovalFlowTests.test_approval_request_preview_and_approve_once) ... ok
+test_deny_ignores_always_flag (tests.test_ui_backend.ApprovalFlowTests.test_deny_ignores_always_flag) ... ok
+test_double_decision_is_rejected (tests.test_ui_backend.ApprovalFlowTests.test_double_decision_is_rejected) ... ok
+test_event_stream_replay_and_live (tests.test_ui_backend.ApprovalFlowTests.test_event_stream_replay_and_live) ... ok
+test_expired_request_is_denied (tests.test_ui_backend.ApprovalFlowTests.test_expired_request_is_denied) ... ok
+test_timeout_defaults_to_deny (tests.test_ui_backend.ApprovalFlowTests.test_timeout_defaults_to_deny) ... ok
+test_nginx_and_service_parsing (tests.test_ui_backend.HostParsingTests.test_nginx_and_service_parsing) ... ok
+test_system_overview_and_disk_parsing (tests.test_ui_backend.HostParsingTests.test_system_overview_and_disk_parsing) ... ok
+test_approval_endpoint_maps_decisions (tests.test_ui_backend.UIApiTests.test_approval_endpoint_maps_decisions) ... ok
+test_audit_filters_are_forwarded (tests.test_ui_backend.UIApiTests.test_audit_filters_are_forwarded) ... ok
+test_event_stream_returns_sse_frames (tests.test_ui_backend.UIApiTests.test_event_stream_returns_sse_frames) ... ok
+test_send_message_and_validation (tests.test_ui_backend.UIApiTests.test_send_message_and_validation) ... ok
+test_session_detail_and_unknown_session (tests.test_ui_backend.UIApiTests.test_session_detail_and_unknown_session) ... ok
+test_api_requires_token (tests.test_ui_backend.UISecurityTests.test_api_requires_token) ... ok
+test_disallowed_origin_is_rejected (tests.test_ui_backend.UISecurityTests.test_disallowed_origin_is_rejected) ... ok
+test_health_is_public (tests.test_ui_backend.UISecurityTests.test_health_is_public) ... ok
+test_security_headers_are_present (tests.test_ui_backend.UISecurityTests.test_security_headers_are_present) ... ok
+test_export_and_event_history_routes (tests.test_ui_features.FeatureApiTests.test_export_and_event_history_routes) ... ok
+test_new_routes_require_token (tests.test_ui_features.FeatureApiTests.test_new_routes_require_token) ... ok
+test_session_search_rename_pin_soft_delete_restore (tests.test_ui_features.FeatureApiTests.test_session_search_rename_pin_soft_delete_restore) ... ok
+test_settings_keyring_and_write_gate_routes (tests.test_ui_features.FeatureApiTests.test_settings_keyring_and_write_gate_routes) ... ok
+test_turn_control_routes_when_idle (tests.test_ui_features.FeatureApiTests.test_turn_control_routes_when_idle) ... ok
+test_export_markdown_and_json (tests.test_ui_features.PersistenceTests.test_export_markdown_and_json) ... ok
+test_older_event_pagination_after_memory_trim (tests.test_ui_features.PersistenceTests.test_older_event_pagination_after_memory_trim) ... ok
+test_session_events_restore_after_new_backend (tests.test_ui_features.PersistenceTests.test_session_events_restore_after_new_backend) ... ok
+test_session_search_rename_pin_delete_and_restore (tests.test_ui_features.PersistenceTests.test_session_search_rename_pin_delete_and_restore) ... ok
+test_soft_delete_persists_across_restart (tests.test_ui_features.PersistenceTests.test_soft_delete_persists_across_restart) ... ok
+test_keyring_store_delete_and_env_precedence (tests.test_ui_features.SettingsKeyringTests.test_keyring_store_delete_and_env_precedence) ... ok
+test_missing_os_keyring_reports_503_and_uses_env (tests.test_ui_features.SettingsKeyringTests.test_missing_os_keyring_reports_503_and_uses_env) ... ok
+test_settings_validation_and_persistence (tests.test_ui_features.SettingsKeyringTests.test_settings_validation_and_persistence) ... ok
+test_cancel_resolves_pending_approval (tests.test_ui_features.TurnControlTests.test_cancel_resolves_pending_approval) ... ok
+test_regenerate_last_replaces_answer_and_restores_context (tests.test_ui_features.TurnControlTests.test_regenerate_last_replaces_answer_and_restores_context) ... ok
+test_regenerate_requires_user_message (tests.test_ui_features.TurnControlTests.test_regenerate_requires_user_message) ... ok
+test_retry_last_removes_previous_turn_and_reruns (tests.test_ui_features.TurnControlTests.test_retry_last_removes_previous_turn_and_reruns) ... ok
+test_retry_requires_llm_before_deleting_history (tests.test_ui_features.TurnControlTests.test_retry_requires_llm_before_deleting_history) ... ok
+test_stop_generating_cancels_turn (tests.test_ui_features.TurnControlTests.test_stop_generating_cancels_turn) ... ok
+test_rewrite_only_changes_allow_write (tests.test_ui_features.WriteGateTests.test_rewrite_only_changes_allow_write) ... ok
+test_write_gate_blocks_running_turn_and_env_override (tests.test_ui_features.WriteGateTests.test_write_gate_blocks_running_turn_and_env_override) ... ok
+test_write_gate_confirmation_and_persistence (tests.test_ui_features.WriteGateTests.test_write_gate_confirmation_and_persistence) ... ok
+test_write_gate_restarts_catalog_and_session_runtimes (tests.test_ui_features.WriteGateTests.test_write_gate_restarts_catalog_and_session_runtimes) ... ok
 
 ----------------------------------------------------------------------
-Ran 29 tests in 4.394s
+Ran 80 tests in 6.345s
 
 OK
